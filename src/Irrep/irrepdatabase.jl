@@ -4,8 +4,6 @@ Provides irreducible representation data of point symmetries in three dimensions
 """
 module IrrepDatabase
 
-import Pkg
-import Serialization
 using LinearAlgebra
 
 import YAML
@@ -15,14 +13,13 @@ using ..LatticeTools: FiniteGroup, IrrepData
 using ..LatticeTools: group_isomorphism, group_multiplication_table, simplify_name, generate_multiplication_table
 
 
-IRREP_DATABASE = IrrepData[]
+const DATA_FILE = joinpath(@__DIR__, "..", "..", "data", "Irreps", "irrep_database.yaml")
 
 
-function load_yaml()
+function load_yaml(file_path::AbstractString=DATA_FILE)
     tol = Base.rtoldefault(Float64)
-    global IRREP_DATABASE
-    data_directory = abspath(joinpath(@__DIR__, "..", "..", "data", "Irreps"))
-    database_raw = YAML.load_file(joinpath(data_directory, "irrep_database.yaml"))
+    database = IrrepData[]
+    database_raw = YAML.load_file(file_path)
 
     for data in database_raw
         group = FiniteGroup(transpose(hcat(data["MultiplicationTable"]...)))
@@ -42,42 +39,19 @@ function load_yaml()
             matrices = Matrix{ComplexF64}[MathExpr.cleanupnumber(transpose(hcat(MathExpr.parseexpr(elem)...)), tol) for elem in item]
             push!(irreps, matrices)
         end
-        push!(IRREP_DATABASE, IrrepData(group, conjugacy_classes, character_table, irreps))
+        push!(database, IrrepData(group, conjugacy_classes, character_table, irreps))
     end
+    return database
 end
 
 
-function load()
-    mutable_artifacts_toml = joinpath(@__DIR__, "..", "..", "MutableArtifacts.toml")
-    try
-        cache_hash = Pkg.Artifacts.artifact_hash("IrrepDatabase", mutable_artifacts_toml)
-        if !isnothing(cache_hash) && Pkg.Artifacts.artifact_exists(cache_hash)
-            cache_filepath = joinpath(Pkg.Artifacts.artifact_path(cache_hash), "IrrepDatabase.cache")
-            global IRREP_DATABASE = Serialization.deserialize(cache_filepath)
-            return
-        end
-    catch e
-        @warn "Failed to load IrrepDatabase."
-        @warn "$e"
-        @warn "Loading YAML"
-    end
-    load_yaml()
-    cache_hash = Pkg.Artifacts.create_artifact() do cache_directory
-        global IRREP_DATABASE
-        cache_filepath = joinpath(cache_directory, "IrrepDatabase.cache")
-        Serialization.serialize(cache_filepath, IRREP_DATABASE)
-    end
-    Pkg.Artifacts.bind_artifact!(mutable_artifacts_toml, "IrrepDatabase", cache_hash; force=true)
-end
-
-
-function __init__()
-    load()
-end
+# The database is read from the YAML file when the package is precompiled,
+# and stored in the package image.
+include_dependency(DATA_FILE)
+const IRREP_DATABASE = load_yaml()
 
 
 function find(group::FiniteGroup)
-    global IRREP_DATABASE
     for irrep_item in IRREP_DATABASE
         group_found = irrep_item.group
         emap = group_isomorphism(group_found, group)

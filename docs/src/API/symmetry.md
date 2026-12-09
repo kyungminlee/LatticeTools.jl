@@ -5,12 +5,6 @@ CurrentModule = LatticeTools
 ```
 
 
-## AbstractSymmetry
-
-```@docs
-AbstractSymmetry
-```
-
 ## FiniteTranslationSymmetry
 
 ```@docs

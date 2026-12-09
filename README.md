@@ -23,8 +23,8 @@ pkg> add LatticeTools
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
 [docs-dev-url]: https://kyungminlee.org/LatticeTools.jl/dev
 
-[githubaction-img]: https://github.com/kyungminlee/LatticeTools.jl/workflows/Build/badge.svg
-[githubaction-url]: https://github.com/kyungminlee/LatticeTools.jl/actions?query=workflow%3ABuild
+[githubaction-img]: https://github.com/kyungminlee/LatticeTools.jl/actions/workflows/CI.yml/badge.svg?branch=main
+[githubaction-url]: https://github.com/kyungminlee/LatticeTools.jl/actions/workflows/CI.yml
 
 [codecov-main-img]: https://codecov.io/gh/kyungminlee/LatticeTools.jl/branch/main/graph/badge.svg?token=GSYT8B0CVI
 [codecov-dev-img]: https://codecov.io/gh/kyungminlee/LatticeTools.jl/branch/dev/graph/badge.svg?token=GSYT8B0CVI

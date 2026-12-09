@@ -1,6 +1,13 @@
 [deps]
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
-Formatting = "59287772-0a20-5a39-b81b-1366585eb4c0"
+GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
+LatticeTools = "8a267902-5e0e-44c3-8ef8-9b2b5c352816"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Literate = "98b081ad-f1c9-55d3-8b20-4c87d4299306"
-ORCA = "47be7bcc-f1a6-5447-8b36-7eeeff7534fd"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+
+[compat]
+Documenter = "1"
+Literate = "2"
+Plots = "1"

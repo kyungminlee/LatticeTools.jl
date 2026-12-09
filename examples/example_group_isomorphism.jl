@@ -3,14 +3,14 @@
 # ## Set up Basic Functions
 
 using LatticeTools
-using Formatting
+using GroupTools
 
 function display_matrix(io::IO, matrix::AbstractMatrix; prefix::AbstractString="")
     width = ceil(Int, maximum(length("$item")+1 for item in matrix)/4)*4
     for row in eachrow(matrix)
         for (icol, col) in enumerate(row)
             icol == 1 && print(io, prefix)
-            printfmt(io, "{:>$(width)s}", "$col")
+            print(io, lpad("$col", width))
         end
         println(io)
     end

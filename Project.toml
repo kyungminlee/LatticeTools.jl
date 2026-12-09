@@ -1,22 +1,24 @@
 name = "LatticeTools"
 uuid = "8a267902-5e0e-44c3-8ef8-9b2b5c352816"
-author = "Kyungmin Lee"
-version = "0.11.4"
+authors = ["Kyungmin Lee"]
+version = "0.11.5"
 
 [deps]
-FileIO = "5789e2e9-d7fb-5bc7-8068-2c6fae9b9549"
 GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
-JLD2 = "033835bb-8acc-5ee8-8aae-3f567f8a3819"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 LinearAlgebraX = "9b3f67b0-2d00-526e-9884-9e4938f8fb88"
 MathExpr = "7e419fb4-4148-4024-80a8-2502d26d6b11"
-Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
-Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
 YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [compat]
-GroupTools = ">= 0.5"
-julia = ">= 1.5"
+Combinatorics = "1"
+GroupTools = "0.7"
+julia = "1.10"
+LinearAlgebra = "1"
+LinearAlgebraX = "0.2"
+MathExpr = "0.1"
+Test = "1"
+YAML = "0.4"
 
 [extras]
 Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"

@@ -2,7 +2,7 @@
 
 # ## Preamble
 using LatticeTools
-using Formatting
+using GroupTools
 using Plots
 
 function display_matrix(io::IO, matrix::AbstractMatrix; prefix::AbstractString="")
@@ -10,7 +10,7 @@ function display_matrix(io::IO, matrix::AbstractMatrix; prefix::AbstractString="
     for row in eachrow(matrix)
         for (icol, col) in enumerate(row)
             icol == 1 && print(io, prefix)
-            printfmt(io, "{:>$(width)s}", "$col")
+            print(io, lpad("$col", width))
         end
         println(io)
     end
@@ -54,15 +54,16 @@ println("Matrix Representations (Isomorphic): $lg_matrep2")
 
 
 # ## Multiplication Tables
+multiplication_table(elements) = [findfirst(==(x * y), elements) for x in elements, y in elements]
 println("Parent Point Group")
 println("------------------")
 display_matrix(stdout, group_multiplication_table(psym2))
 println("Little Group")
 println("------------")
-display_matrix(stdout, group_multiplication_table(lg_matrep))
+display_matrix(stdout, multiplication_table(lg_matrep))
 println("Isomorphic Little Group")
 println("-----------------------")
-display_matrix(stdout, group_multiplication_table(lg_matrep2))
+display_matrix(stdout, multiplication_table(lg_matrep2))
 
 # ## Irreps and Little Groups
 
