@@ -58,6 +58,7 @@ LatticeTools.volume(::Hypercube)
 LatticeTools.isequiv(::Hypercube, ::Hypercube)
 LatticeTools.find_generators(::Hypercube)
 LatticeTools.find_generators_2d(::Hypercube)
+LatticeTools.find_generators_diagonalize(::Hypercube)
 LatticeTools.generate_coordinates(::Hypercube, ::Matrix{Int})
 ```
 

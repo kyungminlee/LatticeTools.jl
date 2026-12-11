@@ -83,9 +83,12 @@ end
 
 """
     embed(lattice, sop::SpaceOperation{<:Integer, <:Integer})
+
+Embed the space operation `{M|t}`, which is the point operation `M` followed by the
+translation `t`.
 """
 function embed(lattice::Lattice, sop::SpaceOperation{<:Integer, <:Integer})
-    return embed(lattice, PointOperation(sop.matrix)) * embed(lattice, TranslationOperation(sop.displacement))
+    return embed(lattice, TranslationOperation(sop.translation)) * embed(lattice, PointOperation(sop.matrix))
 end
 
 

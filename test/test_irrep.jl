@@ -120,6 +120,11 @@ using LatticeTools
             @test psic.irrep_component == ssic.rest.irrep_component
 
             @test sum(1 for x in collect(get_irrep_iterator(ssic))) == group_order(tsic) * group_order(psic)
+            # the operations are the canonical representatives stored in the symmorphic symmetry
+            let ssym = SymmorphicSymmetry(tsym, psym)
+                @test all(x in elements(ssym) for (x, _) in get_irrep_iterator(ssic))
+                @test allunique(x for (x, _) in get_irrep_iterator(ssic))
+            end
         end
     end
 

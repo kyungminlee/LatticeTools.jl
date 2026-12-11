@@ -10,7 +10,7 @@ using YAML
     @testset "constructors" begin
         FiniteTranslationSymmetry(4*ones(Int, (1, 1)))
         FiniteTranslationSymmetry([4 0; 0 4])
-        @test_throws ErrorException FiniteTranslationSymmetry([4 0 0; 0 4 0; 0 0 4])  # <- Temporary
+        @test group_order(FiniteTranslationSymmetry([4 0 0; 0 4 0; 0 0 4])) == 64
         @test_throws ArgumentError FiniteTranslationSymmetry(Hypercube([2 0; 0 2]), [2 0; 0 1])
     end
 
@@ -358,3 +358,62 @@ end # @testset "FiniteTranslationSymmetry" begin
 #   translations = translations[idx]
 #   elements = elements[idx]
 # end
+
+@testset "FiniteTranslationSymmetry symmetry_canonize" begin
+    tsym = FiniteTranslationSymmetry([3 0; 0 4])
+    canonize = LatticeTools.symmetry_canonize(tsym)
+    @test canonize(TranslationOperation([4, -1])) == TranslationOperation([1, 3])
+    @test canonize(PointOperation([0 -1; 1 0])) == PointOperation([0 -1; 1 0])
+    let s = canonize(SpaceOperation([0 -1; 1 0], [4, -1]))
+        @test isa(s, SpaceOperation{Int, Int})
+        @test s.matrix == [0 -1; 1 0]
+        @test s.translation == [1, 3]
+    end
+    @test isidentity(canonize(SpaceOperation([1 0; 0 1], [3, 4])))
+    # canonical form of every element of the translation symmetry is itself
+    @test all(canonize(SpaceOperation(t)) == t for t in elements(tsym))
+
+end
+
+@testset "FiniteTranslationSymmetry three dimensions" begin
+    for shape in [[2 0 0; 0 3 0; 0 0 2], [0 2 2; 2 0 2; 2 2 0], [2 1 0; 0 2 1; 1 0 2]]
+        tsym = FiniteTranslationSymmetry(shape)
+        n = abs(round(Int, LinearAlgebra.det(shape)))
+        @test group_order(tsym) == n
+        @test num_irreps(tsym) == n
+        @test prod(tsym.orthogonal_shape) == n
+        @test allunique(tsym.fractional_momenta)
+        # characters: χ_k(t) = exp(-2πi k·t), and they are orthogonal
+        χ = tsym.character_table
+        @test isapprox(χ * χ', n * LinearAlgebra.I; atol=1E-8)
+        for (ik, k) in enumerate(tsym.fractional_momenta), (it, t) in enumerate(elements(tsym))
+            @test isapprox(χ[ik, it], cis(-2π * LinearAlgebra.dot(k, t.displacement)); atol=1E-8)
+        end
+        # group structure
+        for t1 in elements(tsym), t2 in elements(tsym)
+            @test symmetry_product(tsym)(t1, t2) in elements(tsym)
+        end
+    end
+
+    # translation and point symmetry together on a cubic lattice
+    unitcell = makeunitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
+    addsite!(unitcell, "A", FractCoord([0, 0, 0], [0.0, 0.0, 0.0]))
+    lattice = make_lattice(unitcell, [0 2 2; 2 0 2; 2 2 0])
+    tsym = FiniteTranslationSymmetry(lattice)
+    psym = PointSymmetryDatabase.find("m-3m")
+    tsymbed = embed(lattice, tsym)
+    psymbed = embed(lattice, psym)
+    ssymbed = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
+    @test group_order(ssymbed) == 16 * 48
+    # dimensions of the irreps of the space group: Σ d² = |G|
+    total = 0
+    for tsym_irrep in 1:num_irreps(tsym)
+        psym_little = little_symmetry(tsym, tsym_irrep, psym)
+        star = div(group_order(psym), group_order(psym_little))
+        for psym_irrep in 1:num_irreps(psym_little)
+            d = irrep_dimension(psym_little, psym_irrep)
+            total += d^2 * star
+        end
+    end
+    @test total == 16 * 48
+end

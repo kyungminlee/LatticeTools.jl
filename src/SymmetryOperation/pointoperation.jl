@@ -40,19 +40,19 @@ function Base.one(x::PointOperation{S}) where {S}
 end
 
 
-# function Base.convert(::Type{PointOperation{S}}, obj::IdentityOperation{S}) where S
-#     dim = dimension(obj)
-#     return PointOperation{S}(Matrix(LinearAlgebra.I, dim, dim))
-# end
+function Base.convert(::Type{PointOperation{S}}, obj::IdentityOperation{S}) where S
+    dim = dimension(obj)
+    return PointOperation{S}(Matrix(LinearAlgebra.I, dim, dim))
+end
 
 function Base.convert(::Type{PointOperation{S}}, matrix::AbstractMatrix{S}) where S
     return PointOperation{S}(matrix)
 end
 
 
-# function Base.promote_rule(::Type{PointOperation{S}}, ::Type{IdentityOperation{S}}) where S
-#     return PointOperation{S}
-# end
+function Base.promote_rule(::Type{PointOperation{S}}, ::Type{IdentityOperation{S}}) where S
+    return PointOperation{S}
+end
 
 
 ## properties
@@ -92,12 +92,12 @@ Base.hash(arg::PointOperation{S}, h::UInt) where S = hash(PointOperation{S}, has
 function Base.:(==)(lhs::PointOperation, rhs::PointOperation)
     return lhs.matrix == rhs.matrix
 end
-# function Base.:(==)(pop::PointOperation, ::IdentityOperation)
-#     return isidentity(pop)
-# end
-# function Base.:(==)(::IdentityOperation, pop::PointOperation)
-#     return isidentity(pop)
-# end
+function Base.:(==)(pop::PointOperation, ::IdentityOperation)
+    return isidentity(pop)
+end
+function Base.:(==)(::IdentityOperation, pop::PointOperation)
+    return isidentity(pop)
+end
 function Base.:(==)(pop::PointOperation, top::TranslationOperation)
     return isidentity(pop) && isidentity(top)
 end

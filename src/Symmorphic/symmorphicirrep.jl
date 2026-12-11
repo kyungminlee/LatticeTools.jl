@@ -119,9 +119,14 @@ function get_irrep_iterator(ssic::SymmorphicIrrepComponent)
         ric  = ssic.rest.irrep_component
         elements(rsym), [m[ric, ric] for m in irrep(rsym, rii)]
     end
+    # canonical representative, as stored in `elements` of the symmorphic symmetry
+    canonize = _symmorphic_canonize(ssic.normal.symmetry)
     return (
-        (relem * nelem, rphase * nphase)
+        (canonize(relem * nelem), rphase * nphase)
         for (relem, rphase) in zip(rest_elements, rest_irrep_components)
         for (nelem, nphase) in zip(normal_elements, normal_irrep_components)
     )
 end
+
+_symmorphic_canonize(sym::FiniteTranslationSymmetry) = symmetry_canonize(sym)
+_symmorphic_canonize(sym) = identity

@@ -9,18 +9,25 @@ import LinearAlgebraX
 """
     SpaceOperation{Tp<:Real, Tt<:Real}
 
-Represent a spatial symmetry operation of the following form:
+Represent a spatial symmetry operation in the Seitz form ``\\{ M | \\mathbf{t} \\}``,
 ```math
-S_{[M, \\mathbf{R}]}: \\mathbf{r} \\mapsto M \\cdot ( \\mathbf{r} + \\mathbf{R} )
+\\{ M | \\mathbf{t} \\}: \\mathbf{r} \\mapsto M \\cdot \\mathbf{r} + \\mathbf{t}
+```
+i.e. the point operation ``M`` followed by the translation ``\\mathbf{t}``.
+Products compose as maps, `(a * b)(r) == a(b(r))`, so that
+```math
+\\{ M_1 | \\mathbf{t}_1 \\} \\{ M_2 | \\mathbf{t}_2 \\} = \\{ M_1 M_2 | M_1 \\mathbf{t}_2 + \\mathbf{t}_1 \\},
+\\qquad
+\\{ M | \\mathbf{t} \\}^{-1} = \\{ M^{-1} | - M^{-1} \\mathbf{t} \\}
 ```
 
 # Fields
-* `matrix`: Rotation matrix
-* `displacement`: Displacement vector
+* `matrix`: Matrix of the point operation ``M``
+* `translation`: Translation vector ``\\mathbf{t}``
 """
 struct SpaceOperation{Tp<:Real, Tt<:Real} <:AbstractSpaceSymmetryOperation{Tt}
     matrix::Matrix{Tp}
-    displacement::Vector{Tt}
+    translation::Vector{Tt}
 
     function SpaceOperation{Tp, Tt}(dim::Integer) where {Tp<:Real, Tt<:Real}
         return new{Tp, Tt}(Matrix{Tp}(LinearAlgebra.I, dim, dim), zeros(Tt, dim))
@@ -32,37 +39,38 @@ struct SpaceOperation{Tp<:Real, Tt<:Real} <:AbstractSpaceSymmetryOperation{Tt}
 
     function SpaceOperation{Tp, Tt}(
         matrix::AbstractMatrix,
-        displacement::AbstractVector,
+        translation::AbstractVector,
     ) where {Tp<:Real, Tt<:Real}
         dim = size(matrix, 1)
         if size(matrix, 2) != dim
             throw(DimensionMismatch("matrix is not square: dimensions are $(size(matrix))"))
-        elseif length(displacement) != dim
+        elseif length(translation) != dim
             throw(DimensionMismatch(
-                "dimensions of matrix and displacement do not match:"*
+                "dimensions of matrix and translation do not match:"*
                 " matrix dimensions are $(size(matrix)),"*
-                " and vector dimension is $(length(displacement))"
+                " and vector dimension is $(length(translation))"
             ))
         end
-        return new{Tp, Tt}(matrix, displacement)
+        return new{Tp, Tt}(matrix, translation)
     end
 
     @doc """
-        SpaceOperation(matrix::AbstractMatrix{Tp}, displacement::AbstractVector{Tt}) where {Tp<:Real, Tt<:Real}
+        SpaceOperation(matrix::AbstractMatrix{Tp}, translation::AbstractVector{Tt}) where {Tp<:Real, Tt<:Real}
 
-    Construct a space operation by `matrix` and `displacement`.
+    Construct the space operation `{matrix | translation}`: `r -> matrix * r + translation`.
     """
     function SpaceOperation(
         matrix::AbstractMatrix{Tp},
-        displacement::AbstractVector{Tt},
+        translation::AbstractVector{Tt},
     ) where {Tp<:Real, Tt<:Real}
-        return SpaceOperation{Tp, Tt}(matrix, displacement)
+        return SpaceOperation{Tp, Tt}(matrix, translation)
     end
 
     @doc """
         SpaceOperation([point], [translation])
 
-    Construct a space operation by `point` and `translation`.
+    Construct the space operation `{point | translation}`, i.e. `point` followed by
+    `translation`. `SpaceOperation(point, translation) == translation * point`.
 
     # Arguments
     * `point::PointOperation{Tp}`
@@ -92,15 +100,15 @@ end
 ## Conversion
 
 function Base.convert(::Type{SpaceOperation{Tp1, Tt1}}, arg::SpaceOperation{Tp2, Tt2}) where {Tp1, Tt1, Tp2, Tt2}
-    return SpaceOperation(convert(Matrix{Tp1}, arg.matrix), convert(Vector{Tt1}, arg.displacement))
+    return SpaceOperation(convert(Matrix{Tp1}, arg.matrix), convert(Vector{Tt1}, arg.translation))
 end
 
-# function Base.convert(::Type{SpaceOperation{Tp1, Tt1}}, op::IdentityOperation{T}) where {Tp1, Tt1, T}
-#     dim = dimension(op)
-#     mat = Matrix{Tp1}(LinearAlgebra.I, (dim, dim))
-#     dis = zeros(Tt1, size(mat, 1))
-#     return SpaceOperation(mat, dis)
-# end
+function Base.convert(::Type{SpaceOperation{Tp1, Tt1}}, op::IdentityOperation{T}) where {Tp1, Tt1, T}
+    dim = dimension(op)
+    mat = Matrix{Tp1}(LinearAlgebra.I, (dim, dim))
+    dis = zeros(Tt1, size(mat, 1))
+    return SpaceOperation(mat, dis)
+end
 
 function Base.convert(::Type{SpaceOperation{Tp1, Tt1}}, op::PointOperation{Tp2}) where {Tp1, Tt1, Tp2}
     dim = dimension(op)
@@ -137,9 +145,9 @@ function Base.promote_rule(::Type{SpaceOperation{Tp1, Tt1}}, ::Type{SpaceOperati
     return SpaceOperation{Tp, Tt}
 end
 
-# function Base.promote_rule(::Type{SpaceOperation{Tp, Tt}}, ::Type{IdentityOperation{T}}) where {Tp, Tt, T}
-#     return SpaceOperation{Tp, Tt}
-# end
+function Base.promote_rule(::Type{SpaceOperation{Tp, Tt}}, ::Type{IdentityOperation{T}}) where {Tp, Tt, T}
+    return SpaceOperation{Tp, Tt}
+end
 
 function Base.promote_rule(::Type{SpaceOperation{Tp1, Tt1}}, ::Type{TranslationOperation{Tt2}}) where {Tp1, Tt1, Tt2}
     Tt = promote_type(Tt1, Tt2)
@@ -163,7 +171,7 @@ end
 
 Check whether `arg` is identity (i.e. identity point and identity translation)
 """
-isidentity(arg::SpaceOperation) = isone(arg.matrix) && iszero(arg.displacement)
+isidentity(arg::SpaceOperation) = isone(arg.matrix) && iszero(arg.translation)
 
 """
     istranslation(arg::SpaceOperation)
@@ -177,19 +185,19 @@ istranslation(arg::SpaceOperation) = isone(arg.matrix)
 
 Check whether `arg` is a point operation (i.e. translation is identity)
 """
-ispoint(arg::SpaceOperation) = iszero(arg.displacement)
+ispoint(arg::SpaceOperation) = iszero(arg.translation)
 
 """
     dimension(arg::SpaceOperation)
 
 Return the spatial dimension of `arg`.
 """
-dimension(arg::SpaceOperation) = length(arg.displacement)
+dimension(arg::SpaceOperation) = length(arg.translation)
 
 
 function Base.hash(op::SpaceOperation{Tp, Tt}, h::UInt) where {Tp, Tt}
     h = hash(op.matrix, h)
-    h = hash(op.displacement, h)
+    h = hash(op.translation, h)
     h = hash(SpaceOperation{Tp, Tt}, h)
     return h
 end
@@ -197,81 +205,84 @@ end
 
 ## operators
 function Base.:(==)(lhs::SpaceOperation{Tp, Tt}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
-    return lhs.matrix == rhs.matrix && lhs.displacement == rhs.displacement
+    return lhs.matrix == rhs.matrix && lhs.translation == rhs.translation
 end
 
 function Base.:(==)(lhs::SpaceOperation{Tp, Tt}, rhs::TranslationOperation{Tt}) where {Tp, Tt}
-    return isone(lhs.matrix) && lhs.displacement == rhs.displacement
+    return isone(lhs.matrix) && lhs.translation == rhs.displacement
 end
 
 function Base.:(==)(lhs::SpaceOperation{Tp, Tt}, rhs::PointOperation{Tp}) where {Tp, Tt}
-    return iszero(lhs.displacement) && lhs.matrix == rhs.matrix
+    return iszero(lhs.translation) && lhs.matrix == rhs.matrix
 end
 
 function Base.:(==)(lhs::TranslationOperation{Tt}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
-    return isone(rhs.matrix) && lhs.displacement == rhs.displacement
+    return isone(rhs.matrix) && lhs.displacement == rhs.translation
 end
 
 function Base.:(==)(lhs::PointOperation{Tp}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
-    return iszero(rhs.displacement) && lhs.matrix == rhs.matrix
+    return iszero(rhs.translation) && lhs.matrix == rhs.matrix
 end
 
-# function Base.:(==)(sop::SpaceOperation{Tp, Tt}, iden::IdentityOperation{<:Union{Tp, Tt}}) where {Tp, Tt}
-#     return dimension(sop) == dimension(iden) && iszero(sop.displacement) && isone(sop.matrix)
-# end
+function Base.:(==)(sop::SpaceOperation{Tp, Tt}, iden::IdentityOperation{<:Union{Tp, Tt}}) where {Tp, Tt}
+    return dimension(sop) == dimension(iden) && iszero(sop.translation) && isone(sop.matrix)
+end
 
-# function Base.:(==)(iden::IdentityOperation{<:Union{Tp, Tt}}, sop::SpaceOperation{Tp, Tt}) where {Tp, Tt}
-#     return dimension(sop) == dimension(iden) && iszero(sop.displacement) && isone(sop.matrix)
-# end
+function Base.:(==)(iden::IdentityOperation{<:Union{Tp, Tt}}, sop::SpaceOperation{Tp, Tt}) where {Tp, Tt}
+    return dimension(sop) == dimension(iden) && iszero(sop.translation) && isone(sop.matrix)
+end
+
+# Seitz form: {M|t}: r ↦ M r + t. Products compose as maps, (a * b)(r) = a(b(r)).
+#
+#   {ML|tL} {MR|tR} r = ML ( MR r + tR ) + tL
+#                     = ML MR r + ( ML tR + tL )
+#                     = {ML MR | ML tR + tL} r
+#
+#   {M|t}⁻¹ = {M⁻¹ | -M⁻¹ t},   since   M⁻¹ ( M r + t ) - M⁻¹ t = r
+#
+# A point operation is {M|0}, and a translation is {1|R}.
 
 function Base.:(*)(lhs::PointOperation{Tp}, rhs::TranslationOperation{Tt}) where {Tp, Tt}
-    return SpaceOperation{Tp, Tt}(lhs.matrix, rhs.displacement)
+    return SpaceOperation{Tp, Tt}(lhs.matrix, lhs.matrix * rhs.displacement)
 end
 
 function Base.:(*)(lhs::TranslationOperation{Tt}, rhs::PointOperation{Tp}) where {Tp, Tt}
-    rhs_matrix_inv = Matrix{Tp}(LinearAlgebraX.invx(rhs.matrix))
-    return SpaceOperation{Tp, Tt}(rhs.matrix, rhs_matrix_inv * lhs.displacement)
+    return SpaceOperation{Tp, Tt}(rhs.matrix, lhs.displacement)
 end
 
-#   ML ⋅ ( MR ⋅ ( x + ρR ) + ρL )
-# = ML MR x + ML MR ρR + ML ρL
-# = ML MR (x + ρR + inv(MR) ⋅ ρL )
 function Base.:(*)(lhs::SpaceOperation{Tp, Tt}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
     matrix = lhs.matrix * rhs.matrix
-    rhs_matrix_inv = Matrix{Tp}(LinearAlgebraX.invx(rhs.matrix))
-    displacement = rhs.displacement + rhs_matrix_inv * lhs.displacement
-    return SpaceOperation{Tp, Tt}(matrix, displacement)
+    translation = lhs.matrix * rhs.translation + lhs.translation
+    return SpaceOperation{Tp, Tt}(matrix, translation)
 end
 
 function Base.:(*)(lhs::SpaceOperation{Tp, Tt}, rhs::TranslationOperation{Tt}) where {Tp, Tt}
     matrix = lhs.matrix
-    displacement = rhs.displacement + lhs.displacement
-    return SpaceOperation{Tp, Tt}(matrix, displacement)
+    translation = lhs.translation + lhs.matrix * rhs.displacement
+    return SpaceOperation{Tp, Tt}(matrix, translation)
 end
 
 function Base.:(*)(lhs::TranslationOperation{Tt}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
     matrix = rhs.matrix
-    rhs_matrix_inv = Matrix{Tp}(LinearAlgebraX.invx(rhs.matrix))
-    displacement = rhs.displacement + rhs_matrix_inv * lhs.displacement
-    return SpaceOperation{Tp, Tt}(matrix, displacement)
+    translation = rhs.translation + lhs.displacement
+    return SpaceOperation{Tp, Tt}(matrix, translation)
 end
 
 function Base.:(*)(lhs::SpaceOperation{Tp, Tt}, rhs::PointOperation{Tp}) where {Tp, Tt}
     matrix = lhs.matrix * rhs.matrix
-    rhs_matrix_inv = Matrix{Tp}(LinearAlgebraX.invx(rhs.matrix))
-    displacement = rhs_matrix_inv * lhs.displacement
-    return SpaceOperation{Tp, Tt}(matrix, displacement)
+    translation = lhs.translation
+    return SpaceOperation{Tp, Tt}(matrix, translation)
 end
 
 function Base.:(*)(lhs::PointOperation{Tp}, rhs::SpaceOperation{Tp, Tt}) where {Tp, Tt}
     matrix = lhs.matrix * rhs.matrix
-    displacement = rhs.displacement
-    return SpaceOperation{Tp, Tt}(matrix, displacement)
+    translation = lhs.matrix * rhs.translation
+    return SpaceOperation{Tp, Tt}(matrix, translation)
 end
 
 function Base.inv(arg::SpaceOperation{Tp, Tt}) where {Tp, Tt}
     matrix_inv = Matrix{Tp}(LinearAlgebraX.invx(arg.matrix))
-    return SpaceOperation{Tp, Tt}(matrix_inv, -arg.matrix * arg.displacement)
+    return SpaceOperation{Tp, Tt}(matrix_inv, -matrix_inv * arg.translation)
 end
 
 function Base.:(^)(op::SpaceOperation{Tp, Tt}, power::Integer) where {Tp, Tt}
@@ -288,11 +299,13 @@ end
 
 """
     apply_operation(op::SpaceOperation{Tp, Tt}, coord::AbstractArray{<:Union{Tp, Tt}}) where {Tp, Tt}
+
+Apply the space operation `{M|t}` to the coordinate(s): `r -> M * r + t`.
 """
 function apply_operation(op::SpaceOperation{Tp, Tt}, coord::AbstractArray{<:Union{Tp, Tt}}) where {Tp, Tt}
-    return op.matrix * (coord .+ op.displacement)
+    return op.matrix * coord .+ op.translation
 end
 
 function (op::SpaceOperation{Tp, Tt})(coord::AbstractArray{<:Union{Tp, Tt}}) where {Tp, Tt}
-    return op.matrix * (coord .+ op.displacement)
+    return op.matrix * coord .+ op.translation
 end

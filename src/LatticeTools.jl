@@ -8,7 +8,7 @@ include("Basic/unitcell.jl")
 include("Basic/lattice.jl")
 
 include("SymmetryOperation/abstractoperation.jl")
-# include("SymmetryOperation/identityoperation.jl")
+include("SymmetryOperation/identityoperation.jl")
 include("SymmetryOperation/translationoperation.jl")
 include("SymmetryOperation/pointoperation.jl")
 include("SymmetryOperation/spaceoperation.jl")
@@ -23,7 +23,6 @@ include("Symmetry/littlesymmetry.jl")
 
 include("SymmetryEmbedding/sitepermutation.jl")
 include("SymmetryEmbedding/sitemap.jl")
-include("SymmetryEmbedding/localunitary.jl")
 include("SymmetryEmbedding/symmetryembedding.jl")
 
 include("Irrep/irrep.jl")

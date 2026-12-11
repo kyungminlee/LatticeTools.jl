@@ -57,7 +57,47 @@ p([2, 5])
 
 ## Space Operation
 
+The type [`SpaceOperation{Tp, Tt}`](@ref) combines a point operation and a translation.
+It is written in the Seitz form ``\{ M | t \}``, which acts on a coordinate ``r`` as
+
+```math
+\{ M | t \}: r \mapsto M r + t ,
+```
+
+i.e. the point operation ``M`` is applied first, and the translation ``t`` after it.
+The fields are `matrix` (``M``) and `translation` (``t``).
+
 ```@repl tbl
 s = SpaceOperation([1 -1; 1 0], [1, 0])
+s.matrix
+s.translation
 s([1, 0])
 ```
+
+`SpaceOperation(point, translation)` is the same operation as `translation * point`:
+
+```@repl tbl
+p = PointOperation([1 -1; 1 0])
+t = TranslationOperation([1, 0])
+SpaceOperation(p, t) == t * p
+```
+
+Products are compositions of maps: `(a * b)(r) == a(b(r))`. In the Seitz form,
+
+```math
+\{ M_1 | t_1 \} \{ M_2 | t_2 \} = \{ M_1 M_2 | M_1 t_2 + t_1 \},
+\qquad
+\{ M | t \}^{-1} = \{ M^{-1} | - M^{-1} t \} .
+```
+
+Therefore a point operation and a translation do not commute in general:
+
+```@repl tbl
+t * p
+p * t
+(p * t)([1, 0]) == p(t([1, 0]))
+inv(t * p)
+```
+
+The elements of a [`SymmorphicSymmetry`](@ref) are stored in this form, with the
+translation wrapped into the supercell, and are named `{ <point> | <translation> }`.

@@ -17,10 +17,44 @@ using LatticeTools
         @test typeof(first(els)) == SpaceOperation{Int, Int}
     end
 
-    @test element_name(ssym, 2) == "{ [1, 0] | 1 }"
+    @test element_name(ssym, 2) == "{ 1 | [1, 0] }"
     let els = element_names(ssym)
         @test length(els) == 4 * 4 * group_order(psym)
         @test typeof(first(els)) <: AbstractString
+    end
+
+    # Elements are x*y (x: point, y: translation), stored in the Seitz form {M|t}
+    # with t wrapped into the supercell, and named "{ point | translation }".
+    let product = symmetry_product(ssym)
+        @test size(elements(ssym)) == (group_order(tsym), group_order(psym))
+        @test all(
+            let z = element(ssym, i, j)
+                (
+                    z.matrix == x.matrix
+                    && z.translation == tsym.hypercube.wrap(x.matrix * y.displacement)[2]
+                    && z.translation == tsym.hypercube.wrap(z.translation)[2]
+                    && product(SpaceOperation(x), SpaceOperation(y)) == z
+                    && product(z, element(ssym, 1)) == z
+                    && hash(product(SpaceOperation(x), SpaceOperation(y))) == hash(z)
+                    && product(SpaceOperation(x), SpaceOperation(y)).translation == z.translation
+                )
+            end
+            for (i, y) in enumerate(elements(tsym)), (j, x) in enumerate(elements(psym))
+        )
+        @test all(
+            let z = element(ssym, i, j)
+                k = findfirst(isequal(TranslationOperation(z.translation)), elements(tsym))
+                element_name(ssym, i, j) == "{ $(element_name(psym, j)) | $(element_name(tsym, k)) }"
+            end
+            for i in 1:group_order(tsym), j in 1:group_order(psym)
+        )
+        @test allunique(element_names(ssym))
+        # a point operation that moves the translation [1, 0]
+        let j = findfirst(x -> x.matrix == [0 -1; 1 0], elements(psym))
+            @test element(ssym, 2, j) == SpaceOperation([0 -1; 1 0], [0, 1])
+            @test element(ssym, 2, j)([1, 2]) == [-2, 1] + [0, 1]
+            @test element_name(ssym, 2, j) == "{ $(element_name(psym, j)) | [0, 1] }"
+        end
     end
 
     els = elements(ssym)
@@ -29,7 +63,7 @@ using LatticeTools
             let
                 z1 = product(x, y)
                 z2 = x * y
-                z3 = SpaceOperation(z2.matrix, tsym.hypercube.wrap(z2.displacement)[2])
+                z3 = SpaceOperation(z2.matrix, tsym.hypercube.wrap(z2.translation)[2])
                 z1 == z3
             end for x in els, y in els
         )

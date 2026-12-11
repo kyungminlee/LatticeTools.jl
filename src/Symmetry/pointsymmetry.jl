@@ -13,7 +13,7 @@ export project
 
 export little_group_elements
 export little_group
-export little_symmetry, little_symmetry_iso
+export little_symmetry
 
 export get_irrep_iterator
 export read_point_symmetry
@@ -316,7 +316,7 @@ Not really necessary, but is defined for consistency with translation symmetry.
 """
 function symmetry_product(sym::PointSymmetry)
     function product(lhs::PointOperation, rhs::PointOperation)
-        return PointSymmetry(lhs.matrix * rhs.matrix)
+        return PointOperation(lhs.matrix * rhs.matrix)
     end
     return product
 end
@@ -336,7 +336,7 @@ Base.valtype(::Type{<:PointSymmetry}) = PointOperation{Int}
 
 
 Base.in(item::Any, sym::PointSymmetry) = false
-# Base.in(item::IdentityOperation, sym::PointSymmetry) = dimension(item) == dimension(sym)
+Base.in(item::IdentityOperation, sym::PointSymmetry) = dimension(item) == dimension(sym)
 function Base.in(item::TranslationOperation, sym::PointSymmetry)
     return dimension(item) == dimension(sym) && ispoint(item)
 end

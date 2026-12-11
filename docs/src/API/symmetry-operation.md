@@ -7,6 +7,15 @@ AbstractSpaceSymmetryOperation
 domaintype(::AbstractSpaceSymmetryOperation)
 ```
 
+## IdentityOperation
+```@docs
+IdentityOperation
+isidentity(::IdentityOperation)
+istranslation(::IdentityOperation)
+ispoint(::IdentityOperation)
+dimension(::IdentityOperation)
+```
+
 ## TranslationOperation
 ```@docs
 TranslationOperation

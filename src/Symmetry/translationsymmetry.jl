@@ -311,7 +311,7 @@ function symmetry_canonize(sym::FiniteTranslationSymmetry)
         return arg
     end
     function canonize(arg::SpaceOperation{<:Integer, <:Integer})
-        return SpaceOperation(canonize(arg.matrix), canonize(arg.displacement))
+        return SpaceOperation(arg.matrix, sym.hypercube.wrap(arg.translation)[2])
     end
     return canonize
 end
@@ -324,9 +324,9 @@ Base.valtype(::Type{<:FiniteTranslationSymmetry}) = TranslationOperation{Int}
 
 
 Base.in(item::Any, sym::FiniteTranslationSymmetry) = false
-# function Base.in(item::IdentityOperation, sym::FiniteTranslationSymmetry)
-#     dimension(item) == dimension(sym)
-# end
+function Base.in(item::IdentityOperation, sym::FiniteTranslationSymmetry)
+    dimension(item) == dimension(sym)
+end
 function Base.in(item::TranslationOperation{<:Integer}, sym::FiniteTranslationSymmetry)
     dimension(item) == dimension(sym)
 end

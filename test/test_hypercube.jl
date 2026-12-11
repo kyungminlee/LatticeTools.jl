@@ -47,4 +47,35 @@ using LatticeTools
         # c2 = generate_coordinates(cube, [1 0; 0 1])
     end
 
+    @testset "generator, three and higher dimensions" begin
+        shapes = [
+            [1 0 0; 0 1 0; 0 0 1],
+            [2 0 0; 0 3 0; 0 0 4],
+            [2 1 0; 0 2 1; 1 0 2],
+            [0 2 2; 2 0 2; 2 2 0],
+            [-2 2 2; 2 -2 2; 2 2 -2],
+            [3 1 -1; 1 3 1; -2 1 4],
+            [4 2 0 0; 0 4 2 0; 0 0 4 2; 2 0 0 4],
+        ]
+        for shape in shapes
+            cube = Hypercube(shape)
+            generators = find_generators(cube)
+            @test size(generators) == size(shape)
+            @test isone(LatticeTools.LinearAlgebraX.detx(generators))
+            coordinates = generate_coordinates(cube, generators)
+            @test length(coordinates) == abs(volume(cube))
+            @test allunique(coordinates)
+            @test all(cube.wrap(r)[2] == r for r in coordinates)
+        end
+        # a diagonal shape keeps the unit vectors
+        @test find_generators(Hypercube([2 0 0; 0 3 0; 0 0 4])) == [1 0 0; 0 1 0; 0 0 1]
+        # also valid (though not used by default) in one and two dimensions
+        for shape in [hcat(5), [3 0; 0 3], [4 -2; 2 2], [3 3; -3 6], [2 1; 0 5]]
+            cube = Hypercube(shape)
+            generators = find_generators_diagonalize(cube)
+            @test isone(LatticeTools.LinearAlgebraX.detx(generators))
+            @test length(generate_coordinates(cube, generators)) == abs(volume(cube))
+        end
+    end
+
 end

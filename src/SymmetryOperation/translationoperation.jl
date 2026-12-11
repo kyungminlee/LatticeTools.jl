@@ -49,19 +49,19 @@ function Base.one(x::TranslationOperation{S}) where {S}
     return TranslationOperation(zeros(S, length(x.displacement)))
 end
 
-# function Base.convert(::Type{TranslationOperation{S}}, obj::IdentityOperation{S}) where S
-#     dim = dimension(obj)
-#     return TranslationOperation{S}(zeros(S, dim))
-# end
+function Base.convert(::Type{TranslationOperation{S}}, obj::IdentityOperation{S}) where S
+    dim = dimension(obj)
+    return TranslationOperation{S}(zeros(S, dim))
+end
 
 function Base.convert(::Type{TranslationOperation{S}}, displacement::AbstractVector{S}) where S
     return TranslationOperation{S}(displacement)
 end
 
 
-# function Base.promote_rule(::Type{TranslationOperation{S}}, ::Type{IdentityOperation{S}}) where S
-#     return TranslationOperation{S}
-# end
+function Base.promote_rule(::Type{TranslationOperation{S}}, ::Type{IdentityOperation{S}}) where S
+    return TranslationOperation{S}
+end
 
 
 ## properties
@@ -102,12 +102,12 @@ Base.hash(arg::TranslationOperation{S}, h::UInt) where S = hash(TranslationOpera
 function Base.:(==)(lhs::TranslationOperation{S}, rhs::TranslationOperation{S}) where S
     return lhs.displacement == rhs.displacement
 end
-# function Base.:(==)(top::TranslationOperation{S}, iden::IdentityOperation{S}) where S
-#     return iszero(top.displacement)
-# end
-# function Base.:(==)(iden::IdentityOperation{S}, top::TranslationOperation{S}) where S
-#     return iszero(top.displacement)
-# end
+function Base.:(==)(top::TranslationOperation{S}, iden::IdentityOperation{S}) where S
+    return iszero(top.displacement)
+end
+function Base.:(==)(iden::IdentityOperation{S}, top::TranslationOperation{S}) where S
+    return iszero(top.displacement)
+end
 
 
 function Base.:(*)(lhs::TranslationOperation{S}, rhs::TranslationOperation{S}) where S

@@ -27,6 +27,14 @@ point symmetry. `S1` and `S2` can either be `AbstractSymmetry` or `SymmetryEmbed
 * `rest::S2`
 * `elements::Array{E}`
 * `element_names::Array{String}`
+
+The element at `[i, j]` is the product `x * y` of the `j`th element `x` of `rest` and the
+`i`th element `y` of `normal`, i.e. `y` is applied first.
+For a translation symmetry and a point symmetry, it is stored in the Seitz form `{M|t}`
+(`M` followed by `t`), where `M` is the matrix of `x` and `t` is the translation `M*R` of
+`x * y * inv(x)` wrapped into the supercell. This is the representative that
+[`symmetry_product`](@ref) returns.
+The name of the element is `{ <name of x> | <name of the translation t> }`.
 """
 struct SymmorphicSymmetry{
     S1<:SymmetryOrEmbedding,
@@ -58,12 +66,46 @@ struct SymmorphicSymmetry{
                 throw(ArgumentError("first argument must be normal"))
             end
         end
-        elems = E[x*y for y in elements(normal), x in elements(rest)]
-        elem_names = String["{ $y | $x }"  for y in element_names(normal), x in element_names(rest)]
+        elems = Array{E}(undef, (length(elements(normal)), length(elements(rest))))
+        elem_names = Array{String}(undef, size(elems))
+        for (ix, x) in enumerate(elements(rest)), (iy, y) in enumerate(elements(normal))
+            # x * y = (x * y * inv(x)) * x: the point operation x followed by an element of normal
+            (z, iy2) = _symmorphic_element(E, normal, x, y)
+            elems[iy, ix] = z
+            elem_names[iy, ix] = "{ $(element_name(rest, ix)) | $(element_name(normal, iy2)) }"
+        end
         @assert allunique(elems)
 
         return new{S1, S2, E}(normal, rest, elems, elem_names)
     end
+end
+
+
+# Return the element `x * y` (`x` in `rest`, `y` in `normal`) of the symmorphic symmetry, and
+# the index in `normal` of `x * y * inv(x)`.
+function _symmorphic_element(::Type{E}, normal::SymmetryOrEmbedding, x, y) where {E}
+    z = x * y
+    n = z * inv(x)
+    idx = findfirst(isequal(n), vec(elements(normal)))
+    if isnothing(idx)
+        throw(ArgumentError("first argument must be normal"))
+    end
+    return (convert(E, z), idx)
+end
+
+# Seitz form {M|t} with the translation t = M*R wrapped into the supercell.
+function _symmorphic_element(
+    ::Type{E},
+    normal::FiniteTranslationSymmetry,
+    x::PointOperation{<:Integer},
+    y::TranslationOperation{<:Integer},
+) where {E<:SpaceOperation}
+    t = normal.hypercube.wrap(x.matrix * y.displacement)[2]
+    idx = findfirst(isequal(TranslationOperation(t)), normal.elements)
+    if isnothing(idx)
+        throw(ArgumentError("first argument must be normal"))
+    end
+    return (E(x.matrix, t), idx)
 end
 
 
@@ -92,6 +134,9 @@ end
 """
     symmetry_product(sym)
 
+Return the product of two space operations in the Seitz form `{M|t}`, with the translation
+`t` wrapped into the supercell.
+
 # Arguments
 * `sym::SymmorphicSymmetry{FiniteTranslationSymmetry,PointSymmetry,S}) where {S<:SpaceOperation{<:Integer}}`
 """
@@ -100,7 +145,7 @@ function symmetry_product(
 ) where {S<:SpaceOperation{<:Integer}}
     function product(lhs::SpaceOperation{<:Integer}, rhs::SpaceOperation{<:Integer})
         foo = lhs * rhs
-        return S(foo.matrix, sym.normal.hypercube.wrap(foo.displacement)[2])
+        return S(foo.matrix, sym.normal.hypercube.wrap(foo.translation)[2])
     end
     return product
 end

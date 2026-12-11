@@ -1,7 +1,6 @@
 export little_group_elements
 export little_group
 export little_symmetry
-export little_symmetry_iso
 
 
 """
@@ -96,11 +95,14 @@ function little_symmetry(
     end
 
     psym2 = PointSymmetryDatabase.find(lg_element_names_raw)
+    # ϕ maps the ith element of lg_raw to the ϕ[i]th element of psym2.group.
+    # The jth element of the little symmetry is thus the element i of lg_raw with ϕ[i] == j.
     ϕ = group_isomorphism(lg_raw, psym2.group)
     isnothing(ϕ) && error("Group not isomorphic")
+    ϕinv = invperm(ϕ)
 
-    lg_matrep = lg_matrep_raw[ϕ]
-    lg_element_names = lg_element_names_raw[ϕ]
+    lg_matrep = lg_matrep_raw[ϕinv]
+    lg_element_names = lg_element_names_raw[ϕinv]
 
     return PointSymmetry(
         psym2.group,
@@ -143,11 +145,14 @@ function little_symmetry(tsym::FiniteTranslationSymmetry, tsym_irrep::Integer, p
     end
 
     psym2 = PointSymmetryDatabase.find(lg_element_names_raw)
+    # ϕ maps the ith element of lg_raw to the ϕ[i]th element of psym2.group.
+    # The jth element of the little symmetry is thus the element i of lg_raw with ϕ[i] == j.
     ϕ = group_isomorphism(lg_raw, psym2.group)
     isnothing(ϕ) && error("Group not isomorphic")
+    ϕinv = invperm(ϕ)
 
-    lg_matrep = lg_matrep_raw[ϕ]
-    lg_element_names = lg_element_names_raw[ϕ]
+    lg_matrep = lg_matrep_raw[ϕinv]
+    lg_element_names = lg_element_names_raw[ϕinv]
 
     return PointSymmetry(
         psym2.group,
@@ -161,63 +166,3 @@ function little_symmetry(tsym::FiniteTranslationSymmetry, tsym_irrep::Integer, p
         psym2.schoenflies,
     )
 end
-
-
-# COV_EXCL_START
-
-"""
-    little_symmetry_iso(tsym, tsym_irrep_index, psym)
-
-Find little symmetry using group isomorphism
-"""
-function little_symmetry_iso(
-    tsym::FiniteTranslationSymmetry,
-    tsym_irrep_index::Integer,
-    psym::PointSymmetry,
-)
-    @warn "Function little_symmetry_iso deprecated. Correctness not guaranteed." maxlog=1
-    if !iscompatible(tsym, psym)
-        throw(ArgumentError("translation and point symmetries are not compatible"))
-    end
-    tsym_irrep_index == 1 && return little_symmetry(tsym, psym)
-    (lg_matrep, lg_element_names, lg_irrep) = let
-        lg_elements = little_group_elements(tsym, tsym_irrep_index, psym)
-
-        lg_raw = little_group(tsym, psym, lg_elements)
-        lg_matrep_raw = psym.matrix_representations[lg_elements]
-        lg_element_names_raw = psym.element_names[lg_elements]
-
-        (lg_irrep, ϕ) = IrrepDatabase.find(lg_raw)
-
-        lg_matrep = lg_matrep_raw[ϕ]
-        lg_element_names = lg_element_names_raw[ϕ]
-        (lg_matrep, lg_element_names, lg_irrep)
-    end
-
-    generators = minimal_generating_set(lg_irrep.group)
-    hermann_mauguin = join(lg_element_names[generators])
-    schoenflies = "unknown"
-
-    simple_element_names = sort(simplify_name.(lg_element_names))
-    for i in 1:32
-        psym = PointSymmetryDatabase.get(i)
-        if ( sort(simplify_name.(psym.element_names)) == simple_element_names
-             && !isnothing(group_isomorphism(lg_irrep.group, psym.group)) )
-            hermann_mauguin = psym.hermann_mauguin
-            break
-        end
-    end
-
-    return PointSymmetry(
-        lg_irrep.group,
-        generators,
-        lg_irrep.conjugacy_classes,
-        lg_irrep.character_table,
-        lg_irrep.irreps,
-        lg_element_names,
-        lg_matrep,
-        hermann_mauguin,
-        schoenflies,
-    )
-end
-# COV_EXCL_STOP
