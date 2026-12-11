@@ -9,3 +9,4 @@ _research/
 docs/build/
 docs/src/generated/
 
+/example_*/
