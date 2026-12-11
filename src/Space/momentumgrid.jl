@@ -1,5 +1,7 @@
 export monkhorst_pack
 export irreducible_momenta
+export twist_momentum
+export twisted_momenta
 
 
 """
@@ -165,3 +167,94 @@ the same spectrum, so that it is enough to compute those at the irreducible ones
 function irreducible_momenta(sym::SpaceSymmetry; kwargs...)
     return irreducible_momenta(sym.representatives, sym.normal.fractional_momenta; kwargs...)
 end
+
+
+"""
+    twist_momentum(shape::AbstractMatrix{<:Integer}, twist)
+    twist_momentum(x, twist)
+
+Return the momentum `κ`, in units of the reciprocal lattice vectors, of the twisted boundary
+condition
+
+    ψ(r + A_i) = cis(2π twist[i]) ψ(r)
+
+where `A_i = shape[:, i]` are the vectors of the supercell in units of the lattice vectors:
+`κ ⋅ A_i = twist[i]`. `x` can be a [`Hypercube`](@ref), a [`Lattice`](@ref), a
+[`FiniteTranslationSymmetry`](@ref) or a [`SpaceSymmetry`](@ref). `κ` is exact
+(`Vector{Rational{Int}}`) if the twist is integer or rational.
+
+The twist can be removed from the boundary with the gauge transformation
+`ψ(r) = cis(2π κ⋅r) φ(r)`, where `φ` is periodic. In this gauge the boundary condition is
+periodic, the lattice translations are the symmetries as they are without the twist, and
+every term of the Hamiltonian which moves a particle by the displacement `d` (in units of
+the lattice vectors) has its amplitude multiplied by `cis(-2π κ⋅d)`. A sector of the momentum
+`k` of the [`FiniteTranslationSymmetry`](@ref) then contains the states of the crystal
+momentum `k + N κ`, where `N` is the number of particles ([`twisted_momenta`](@ref)).
+
+A point operation `M` remains a symmetry in this gauge only if it leaves `κ` invariant:
+`transpose(inv(M)) * κ == κ`. Operations which leave `κ` invariant only up to a momentum of
+the finite lattice (e.g. the inversion with a twist of one half) need to be combined with a
+gauge transformation, and can not be used as a [`SpaceSymmetry`](@ref).
+
+# Example
+```jldoctest
+julia> using LatticeTools
+
+julia> twist_momentum([4 0; 0 4], [1//2, 0])
+2-element Vector{Rational{Int64}}:
+ 1//8
+  0
+```
+"""
+function twist_momentum(shape::AbstractMatrix{<:Integer}, twist::AbstractVector{<:Real})
+    LinearAlgebra.checksquare(shape)
+    if length(twist) != size(shape, 1)
+        throw(DimensionMismatch("shape and twist should have the same dimension"))
+    end
+    inverse = Matrix{Rational{Int}}(LinearAlgebraX.invx(shape))
+    if eltype(twist) <: Union{Integer, Rational}
+        return transpose(inverse) * Vector{Rational{Int}}(twist)
+    else
+        return transpose(inverse) * Vector{Float64}(twist)
+    end
+end
+
+twist_momentum(hypercube::Hypercube, twist::AbstractVector{<:Real}) = twist_momentum(hypercube.shape_matrix, twist)
+twist_momentum(lattice::Lattice, twist::AbstractVector{<:Real}) = twist_momentum(lattice.hypercube, twist)
+twist_momentum(sym::FiniteTranslationSymmetry, twist::AbstractVector{<:Real}) = twist_momentum(sym.hypercube, twist)
+twist_momentum(sym::SpaceSymmetry, twist::AbstractVector{<:Real}) = twist_momentum(sym.normal, twist)
+
+
+"""
+    twisted_momenta(x, twist)
+
+Return the momenta allowed by the twisted boundary condition
+`ψ(r + A_i) = cis(2π twist[i]) ψ(r)`, in units of the reciprocal lattice vectors: the
+momenta of the finite lattice shifted by [`twist_momentum`](@ref), in the order of
+`fractional_momenta`. `x` can be a [`FiniteTranslationSymmetry`](@ref) or a
+[`SpaceSymmetry`](@ref).
+
+With `shape = Diagonal(sizes)` this is, up to reciprocal lattice vectors, the grid
+[`monkhorst_pack`](@ref)`(sizes; shift=twist, gamma_centered=true)`, and the grid of
+Monkhorst and Pack with the shift `s` is that of `twist[i] = s[i] - (sizes[i] - 1) / 2`.
+
+# Example
+```jldoctest
+julia> using LatticeTools
+
+julia> tsym = FiniteTranslationSymmetry([2 0; 0 2]);
+
+julia> twisted_momenta(tsym, [1//2, 1//2])
+4-element Vector{Vector{Rational{Int64}}}:
+ [1//4, 1//4]
+ [3//4, 1//4]
+ [1//4, 3//4]
+ [3//4, 3//4]
+```
+"""
+function twisted_momenta(sym::FiniteTranslationSymmetry, twist::AbstractVector{<:Real})
+    kappa = twist_momentum(sym, twist)
+    return [k + kappa for k in sym.fractional_momenta]
+end
+
+twisted_momenta(sym::SpaceSymmetry, twist::AbstractVector{<:Real}) = twisted_momenta(sym.normal, twist)

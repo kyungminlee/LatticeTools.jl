@@ -1,5 +1,16 @@
 # News
 
+## 0.13.9
+
+* Twisted boundary conditions: `twist_momentum(x, twist)` returns the momentum `κ` of the
+  twist `ψ(r + A_i) = cis(2π twist[i]) ψ(r)` of a supercell (shape matrix, `Hypercube`,
+  `Lattice`, `FiniteTranslationSymmetry` or `SpaceSymmetry`), and `twisted_momenta(x, twist)`
+  the momenta it allows, e.g. a shifted Monkhorst-Pack grid. With the amplitudes of the
+  terms which move a particle by `d` multiplied by `cis(-2π κ⋅d)`, the boundary condition is
+  periodic and the symmetries are used as they are.
+* The labels of `irrep_name` with `notation=:cdml` are documented and tested to be the same
+  for the momenta of a star, with the parameter of a line or a plane in `(-1/2, 1/2]`.
+
 ## 0.13.8
 
 * `little_irreps` returns all the irreps of the little group at every momentum. The irreps

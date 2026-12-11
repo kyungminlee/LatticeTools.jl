@@ -539,6 +539,84 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
 end
 
 
+@testset "twisted boundary condition" begin
+    @test twist_momentum([4 0; 0 4], [1//2, 0]) == [1//8, 0]
+    @test twist_momentum([4 0; 0 4], [1//2, 0]) isa Vector{Rational{Int}}
+    @test twist_momentum([4 0; 0 4], [1, 0]) == [1//4, 0]
+    @test twist_momentum([2 0; 0 4], [0.5, 0.25]) ≈ [0.25, 0.0625]
+    @test_throws DimensionMismatch twist_momentum([4 0; 0 4], [1//2])
+    for shape in ([4 0; 0 3], [3 1; -1 3], [2 0 0; 0 3 0; 1 0 2]), twist in ([1//2, 1//3, 1//5], [0.3, 0.1, 0.7])
+        d = size(shape, 1)
+        kappa = twist_momentum(shape, twist[1:d])
+        @test transpose(shape) * kappa ≈ twist[1:d]
+        hypercube = Hypercube(shape)
+        tsym = FiniteTranslationSymmetry(hypercube)
+        @test twist_momentum(hypercube, twist[1:d]) == kappa
+        @test twist_momentum(tsym, twist[1:d]) == kappa
+        @test twisted_momenta(tsym, twist[1:d]) == [k + kappa for k in tsym.fractional_momenta]
+    end
+    let unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+        addsite!(unitcell, "A", FractCoord([0, 0], [0.0, 0.0]))
+        lattice = makelattice(unitcell, [4 0; 0 4])
+        tsym = FiniteTranslationSymmetry(lattice)
+        ssym = SpaceSymmetry(tsym, [PointOperation([0 -1; 1 0])])
+        @test twist_momentum(lattice, [1//2, 0]) == [1//8, 0]
+        @test twist_momentum(ssym, [1//2, 0]) == [1//8, 0]
+        @test twisted_momenta(ssym, [1//2, 0]) == twisted_momenta(tsym, [1//2, 0])
+    end
+
+    # Monkhorst-Pack grids
+    same(a, b) = Set(mod.(k, 1) for k in a) == Set(mod.(k, 1) for k in b)
+    for sizes in ([4, 3], [2, 5, 4]), shift in ([0, 0, 0], [1//2, 1//2, 1//2], [1//3, 0, 1//4])
+        d = length(sizes)
+        s = shift[1:d]
+        tsym = FiniteTranslationSymmetry(Matrix(Diagonal(sizes)))
+        @test same(twisted_momenta(tsym, s), monkhorst_pack(sizes; shift=s, gamma_centered=true))
+        @test same(twisted_momenta(tsym, s .- (sizes .- 1) .// 2), monkhorst_pack(sizes; shift=s))
+    end
+
+    # tight-binding model on a tilted cluster: the spectrum with the twist at the boundary
+    # is that of the momenta `twisted_momenta`, and that of the periodic cluster with the
+    # amplitudes multiplied by cis(-2π κ⋅d)
+    shape = [3 1; -1 3]
+    twist = [0.3, 0.7]
+    hoppings = [([1, 0], 1.0 + 0.2im), ([0, 1], 0.7), ([1, 1], 0.3 - 0.1im), ([2, -1], 0.2im)]
+    dispersion(k) = sum(2 * real(t * cis(-2π * dot(k, d))) for (d, t) in hoppings)
+    hypercube = Hypercube(shape)
+    tsym = FiniteTranslationSymmetry(hypercube)
+    kappa = twist_momentum(tsym, twist)
+    coordinates = [t.displacement for t in elements(tsym)]
+    index = Dict(r => i for (i, r) in enumerate(coordinates))
+    n = length(coordinates)
+    boundary = zeros(ComplexF64, n, n)
+    uniform = zeros(ComplexF64, n, n)
+    for (i, r) in enumerate(coordinates), (d, t) in hoppings
+        # |r + A_i> = cis(-2π twist[i]) |r>
+        (R, r2) = hypercube.wrap(r + d)
+        j = index[r2]
+        boundary[j, i] += t * cis(-2π * dot(twist, R))
+        boundary[i, j] += conj(t * cis(-2π * dot(twist, R)))
+        uniform[j, i] += t * cis(-2π * dot(kappa, d))
+        uniform[i, j] += conj(t * cis(-2π * dot(kappa, d)))
+    end
+    expected = sort([dispersion(k) for k in twisted_momenta(tsym, twist)])
+    @test eigvals(Hermitian(boundary)) ≈ expected
+    @test eigvals(Hermitian(uniform)) ≈ expected
+    # the sector of the momentum k of the uniform gauge has the energy of k + κ
+    for (ik, k) in enumerate(tsym.fractional_momenta)
+        v = [cis(2π * dot(k, r)) for r in coordinates] / sqrt(n)
+        @test uniform * v ≈ dispersion(k + kappa) * v
+        # character of the translation by R is cis(-2π k⋅R)
+        for (it, R) in enumerate(coordinates)
+            w = zeros(ComplexF64, n)
+            for (i, r) in enumerate(coordinates)
+                w[index[hypercube.wrap(r + R)[2]]] = v[i]
+            end
+            @test w ≈ cis(-2π * dot(k, R)) * v
+        end
+    end
+end
+
 @testset "momentum grid" begin
     @test monkhorst_pack(1) == [[0//1]]
     @test monkhorst_pack(2) == [[-1//4], [1//4]]
