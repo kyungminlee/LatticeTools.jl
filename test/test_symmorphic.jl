@@ -91,8 +91,6 @@ using LatticeTools
     @test length(gen_inds) == length(generator_indices(tsym)) + length(generator_indices(psym))
     @test length(gen_els) == length(generator_indices(tsym)) + length(generator_indices(psym))
 
-    # get_irrep_components(ssym)
-
     @testset "embedding" begin
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "A", FractCoord([0, 0], [0.5, 0.0]))
@@ -105,7 +103,8 @@ using LatticeTools
 
         ssymbed1 = embed(lattice, ssym)
         ssymbed2 = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
-        ssymbed4 = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
+        ssymbed3 = psymbed ⋉ tsymbed
+        ssymbed4 = tsymbed ⋊ psymbed
         @test_throws ArgumentError SymmorphicSymmetryEmbedding(psymbed, tsymbed)
         @test_throws ArgumentError SymmorphicSymmetryEmbedding(makelattice(unitcell, [4 0; 0 3]), ssym)
 
@@ -120,7 +119,7 @@ using LatticeTools
         @test valtype(ssymbed1) == SitePermutation
         @test valtype(ssymbed2) == SitePermutation
 
-        @test ssymbed1 == ssymbed2 == ssymbed4
+        @test ssymbed1 == ssymbed2 == ssymbed3 == ssymbed4
 
         @test ssymbed1.lattice == lattice
         @test ssymbed1.normal.symmetry == tsymbed.symmetry

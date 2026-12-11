@@ -19,8 +19,6 @@ struct IdentityOperation{S<:Real} <: AbstractSpaceSymmetryOperation{S}
         IdentityOperation{S}(dim::Integer) where {S<:Real}
 
     Construct an identity operation of dimension `dim`, on coordinates of type `S`.
-
-    * 2020-08-10: Haven't figured out how to make this appear in the documentation.
     """
     function IdentityOperation{S}(dim::Integer) where {S<:Real}
         return new{S}(dim)

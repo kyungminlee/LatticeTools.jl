@@ -44,7 +44,6 @@ using LatticeTools
         @test_throws DimensionMismatch generate_coordinates(cube, [ 1 0 0; 0 1 0]) # not square
         @test_throws ArgumentError generate_coordinates(cube, [ 2 0; 0 1]) # unimodular
         @test_throws ArgumentError generate_coordinates(cube, [ 1 0; 1 1])
-        # c2 = generate_coordinates(cube, [1 0; 0 1])
     end
 
     @testset "generator, three and higher dimensions" begin

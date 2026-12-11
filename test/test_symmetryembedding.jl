@@ -109,17 +109,13 @@ using LinearAlgebra
 
         @testset "rectangular" begin
             lattice = makelattice(unitcell, [3 0; 0 2])
-            # tsym = FiniteTranslationSymmetry(lattice)
-            # tsymbed = embed(lattice, tsym)
             psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])
             @test_throws ArgumentError embed(lattice, psym)
-            # @show little_symmetry(tsymbed, psymbed)
         end
     end
 
     @testset "kagome" begin
         include("Kagome.jl")
-        # TODO: add tests
         kagome = make_kagome_lattice([4 0; 0 3])
         let
             kagome2 = make_kagome_lattice([4 0; 0 2])
@@ -143,7 +139,6 @@ using LinearAlgebra
         @test group_order(tsym_embed) == group_order(kagome.translation_symmetry)
         @test group_order(psym_embed) == group_order(kagome.point_symmetry)
         @test group_order(ssym_embed) == group_order(kagome.translation_symmetry) * group_order(kagome.point_symmetry)
-        # @test group_order(ssym_embed2) == group_order(kagome.translation_symmetry) * group_order(kagome.point_symmetry)
 
         kagome = make_kagome_lattice([4 -2; 2 2])
         tsym_embed = embed(kagome.lattice, kagome.translation_symmetry)

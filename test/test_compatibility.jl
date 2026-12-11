@@ -5,7 +5,6 @@ using LatticeTools
 @testset "iscompatible" begin
     # hypercube and operation
     @testset "hypercube-operation" begin
-        #hypercube = HypercubicLattice([2 0; 0 2])
         hypercube = Hypercube([2 0; 0 2])
         @test_throws DimensionMismatch iscompatible(hypercube, TranslationOperation([1, 0, 0]))
         @test iscompatible(hypercube, TranslationOperation([1, 0]))

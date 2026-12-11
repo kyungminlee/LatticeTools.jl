@@ -325,8 +325,6 @@ using LatticeTools
             @test apply_operation(pt, [5,0]) == [0, 6]
             @test tp([5,0]) == [1, 5]
             @test pt([5,0]) == [0, 6]
-            # @test tp([5,0]) == tpc([5,0])
-            # @test pt([5,0]) == ptc([5,0])
             @test isidentity(tp^0) # == IdentityOperation(Int, 2)
             @test tp^1 == tp
             @test tp^2 == t * p * t * p
@@ -440,60 +438,4 @@ using LatticeTools
             end
         end
     end
-
-    # @testset "product" begin
-    #     r0 = ProductOperation()
-
-    #     t = TranslationOperation([2, 4])
-    #     p = PointOperation([0 -1; 1 -1])
-
-    #     rt = ProductOperation(t)
-    #     rp = ProductOperation{Int}(p)
-
-    #     @test r0 * t == rt
-    #     @test t * r0 == rt
-
-    #     tp = t * p
-    #     pt = p * t
-
-    #     tpc = canonize(tp)
-    #     ptc = canonize(pt)
-
-    #     @test tp^3 == t * p * t * p * t * p
-    #     @test tpc.factors[1] == ptc.factors[1]
-    #     @test isa(tpc.factors[1], PointOperation) && isa(tpc.factors[2], TranslationOperation)
-    #     @test isa(ptc.factors[1], PointOperation) && isa(ptc.factors[2], TranslationOperation)
-    #     @test apply_operation(tp, [5,0]) == apply_operation(tpc, [5,0])
-    #     @test apply_operation(pt, [5,0]) == apply_operation(ptc, [5,0])
-    #     @test tp([5,0]) == tpc([5,0])
-    #     @test pt([5,0]) == ptc([5,0])
-
-    #     @test tp^0 == ProductOperation()
-    #     @test tp^1 == tp
-    #     @test tp^2 == t * p * t * p
-    #     @test tp^(-2) == inv(p) * inv(t) * inv(p) * inv(t)
-
-    #     n = 0
-    #     @test tp^n == ProductOperation()
-    #     n = 1
-    #     @test tp^n == tp
-    #     n = 2
-    #     @test tp^n == t * p * t * p
-    #     n = -2
-    #     @test tp^n == inv(p) * inv(t) * inv(p) * inv(t)
-
-
-    #     @test canonize(tp^3 * inv(tp^3)) == IdentityOperation()
-    #     @test iscanonical(pt)
-    #     @test !iscanonical(tp)
-    #     @test iscanonical(tpc)
-    #     @test iscanonical(ptc)
-
-    #     pp = ProductOperation(p, p)
-    #     @test pp != p * p
-    #     @test canonize(pp) == p*p
-
-    #     @test domaintype(pp) == Int
-    #     @test dimension(pp) == 2
-    # end
 end

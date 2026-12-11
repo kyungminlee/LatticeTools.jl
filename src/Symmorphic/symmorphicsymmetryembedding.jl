@@ -56,11 +56,21 @@ function embed(lattice::Lattice, ssym::SymmorphicSymmetry)
 end
 
 
-# ⋊(normal::SymmetryEmbedding, rest::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
-# ⋊ˢ(normal::SymmetryEmbedding, rest::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
+"""
+    ⋊(normal::SymmetryEmbedding, rest::SymmetryEmbedding)
 
-# ⋉(rest::SymmetryEmbedding, normal::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
-# ⋉ˢ(rest::SymmetryEmbedding, normal::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
+Symmorphic symmetry embedding `normal ⋊ rest`. Same as
+[`SymmorphicSymmetryEmbedding(normal, rest)`](@ref SymmorphicSymmetryEmbedding).
+"""
+⋊(normal::SymmetryEmbedding, rest::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
+
+"""
+    ⋉(rest::SymmetryEmbedding, normal::SymmetryEmbedding)
+
+Symmorphic symmetry embedding `normal ⋊ rest`. Same as
+[`SymmorphicSymmetryEmbedding(normal, rest)`](@ref SymmorphicSymmetryEmbedding).
+"""
+⋉(rest::SymmetryEmbedding, normal::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
 
 function Base.show(io::IO, symbed::SymmorphicSymmetryEmbedding)
     print(

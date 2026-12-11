@@ -8,7 +8,6 @@ using LatticeTools
     lattice = makelattice(unitcell, 3)
     scale_matrix = 3 * ones(Int, (1,1))
     @test lattice.unitcell == unitcell
-    #@test lattice.hypercube == HypercubicLattice(scale_matrix)
     @test lattice.hypercube == Hypercube(scale_matrix)
     @test numsites(lattice.supercell) == 3
 

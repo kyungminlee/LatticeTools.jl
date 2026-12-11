@@ -1,5 +1,10 @@
 # News
 
+## 0.13.6
+
+* `normal ⋊ rest` and `rest ⋉ normal` for two `SymmetryEmbedding`s construct the
+  `SymmorphicSymmetryEmbedding(normal, rest)`, as they do for symmetries.
+
 ## 0.13.5
 
 * One name per function. `makeunitcell`, `makelattice`, `numirreps`, `numsites`, and

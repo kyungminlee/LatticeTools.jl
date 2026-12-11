@@ -201,8 +201,8 @@ using YAML
         @test all(x ∈ psym for x in psym)
         @test 100 ∉ psym
         @test PointOperation([1 2 0; -1 1 0; 0 0 1]) ∉ psym
-        # @test IdentityOperation(Int, 2) ∉ psym
-        # @test IdentityOperation(Int, 3) ∈ psym
+        @test IdentityOperation(Int, 2) ∉ psym
+        @test IdentityOperation(Int, 3) ∈ psym
         @test TranslationOperation([100, 100, 0]) ∉ psym
         @test TranslationOperation([0, 0]) ∉ psym
         @test TranslationOperation([0, 0, 0]) ∈ psym
@@ -304,7 +304,6 @@ using YAML
             perms2 = SitePermutation[]
             for pop in elements(psym)
                 push!(perms2, embed(lattice, pop))
-                #push!(perms2, SitePermutation(get_site_permutation(lattice, mat, map)))
             end
             @test perms == perms2
 

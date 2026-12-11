@@ -61,6 +61,8 @@ embed(::Lattice, ::FiniteTranslationSymmetry)
 embed(::Lattice, ::PointSymmetry)
 embed(::Lattice, ::SymmorphicSymmetry)
 SymmorphicSymmetryEmbedding
+⋊(::SymmetryEmbedding, ::SymmetryEmbedding)
+⋉(::SymmetryEmbedding, ::SymmetryEmbedding)
 translation_symmetry_embedding(::Lattice)
 ```
 
