@@ -19,8 +19,10 @@ function report(ssym::SpaceSymmetry; complete=true)
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        dims = irrep_dimension.(little_irreps(ssym, ik; complete=complete))
-        println(&quot;  k = (&quot;, rpad(join(string.(k), &quot;, &quot;) * &quot;)&quot;, 20), &quot; little co-group of order &quot;, rpad(length(little), 3), &quot; irreps of dimension &quot;, dims, &quot;  (&quot;, weight, &quot; in the star)&quot;)
+        irreps = little_irreps(ssym, ik; complete=complete)
+        dims = irrep_dimension.(irreps)
+        names = [irrep_name(ssym, irrep) for irrep in irreps]
+        println(&quot;  k = (&quot;, rpad(join(string.(k), &quot;, &quot;) * &quot;)&quot;, 20), &quot; little co-group of order &quot;, rpad(length(little), 3), &quot; irreps &quot;, join(names, &quot; &quot;), &quot; of dimension &quot;, dims, &quot;  (&quot;, weight, &quot; in the star)&quot;)
     end
     println()
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">report (generic function with 1 method)</code></pre><h2 id="Diamond"><a class="docs-heading-anchor" href="#Diamond">Diamond</a><a id="Diamond-1"></a><a class="docs-heading-anchor-permalink" href="#Diamond" title="Permalink"></a></h2><p>primitive lattice vectors of the fcc lattice (columns), in units of the cubic cell</p><pre><code class="language-julia hljs">A = [0 1 1; 1 0 1; 1 1 0] .// 2
@@ -37,9 +39,9 @@ println(&quot;diamond, Fd-3m, &quot;, numsite(lattice.supercell), &quot; sites&q
 report(diamond)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">diamond, Fd-3m, 16 sites
   order of the group: 8 translations x 48 representatives
   representatives with a fractional translation: 24
-  k = (0//1, 0//1, 0//1)    little co-group of order 48  irreps of dimension [1, 1, 1, 1, 2, 2, 3, 3, 3, 3]  (1 in the star)
-  k = (1//2, 0//1, 0//1)    little co-group of order 12  irreps of dimension [1, 1, 1, 1, 2, 2]  (4 in the star)
-  k = (1//2, 1//2, 0//1)    little co-group of order 16  irreps of dimension [2, 2, 2, 2]  (3 in the star)</code></pre><p>The momenta of this cluster are Γ, the four L points and the three X points. At X, all the irreps are two-dimensional.</p><h2 id="Hexagonal-close-packed"><a class="docs-heading-anchor" href="#Hexagonal-close-packed">Hexagonal close-packed</a><a id="Hexagonal-close-packed-1"></a><a class="docs-heading-anchor-permalink" href="#Hexagonal-close-packed" title="Permalink"></a></h2><pre><code class="language-julia hljs">unitcell = make_unitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
+  k = (0//1, 0//1, 0//1)    little co-group of order 48  irreps A₁g A₂g A₁u A₂u Eg Eu T₂g T₁g T₂u T₁u of dimension [1, 1, 1, 1, 2, 2, 3, 3, 3, 3]  (1 in the star)
+  k = (1//2, 0//1, 0//1)    little co-group of order 12  irreps #1 #2 #3 #4 #5 #6 of dimension [1, 1, 1, 1, 2, 2]  (4 in the star)
+  k = (1//2, 1//2, 0//1)    little co-group of order 16  irreps #1 #2 #3 #4 of dimension [2, 2, 2, 2]  (3 in the star)</code></pre><p>The momenta of this cluster are Γ, the four L points and the three X points. At X, all the irreps are two-dimensional.</p><h2 id="Hexagonal-close-packed"><a class="docs-heading-anchor" href="#Hexagonal-close-packed">Hexagonal close-packed</a><a id="Hexagonal-close-packed-1"></a><a class="docs-heading-anchor-permalink" href="#Hexagonal-close-packed" title="Permalink"></a></h2><pre><code class="language-julia hljs">unitcell = make_unitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
 addsite!(unitcell, &quot;A&quot;, FractCoord([1/3, 2/3, 1/4]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([2/3, 1/3, 3/4]))
 lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
@@ -53,10 +55,10 @@ println(&quot;hexagonal close-packed, P6_3/mmc, &quot;, numsite(lattice.supercel
 report(hcp)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">hexagonal close-packed, P6_3/mmc, 16 sites
   order of the group: 8 translations x 24 representatives
   representatives with a fractional translation: 12
-  k = (0//1, 0//1, 0//1)    little co-group of order 24  irreps of dimension [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]  (1 in the star)
-  k = (1//2, 0//1, 0//1)    little co-group of order 8   irreps of dimension [1, 1, 1, 1, 1, 1, 1, 1]  (3 in the star)
-  k = (0//1, 0//1, 1//2)    little co-group of order 24  irreps of dimension [2, 2, 4]  (1 in the star)
-  k = (1//2, 0//1, 1//2)    little co-group of order 8   irreps of dimension [2, 2]  (3 in the star)</code></pre><p>At A = (0, 0, 1/2) the irreps have dimensions 2, 2 and 4.</p><h2 id="P2_13"><a class="docs-heading-anchor" href="#P2_13">P2_13</a><a id="P2_13-1"></a><a class="docs-heading-anchor-permalink" href="#P2_13" title="Permalink"></a></h2><pre><code class="language-julia hljs">x = 0.1
+  k = (0//1, 0//1, 0//1)    little co-group of order 24  irreps A₁g B₂g A₂g B₁g A₁u B₂u A₂u B₁u E₂g E₁g E₂u E₁u of dimension [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]  (1 in the star)
+  k = (1//2, 0//1, 0//1)    little co-group of order 8   irreps Ag B₂g B₁g B₃g Au B₂u B₁u B₃u of dimension [1, 1, 1, 1, 1, 1, 1, 1]  (3 in the star)
+  k = (0//1, 0//1, 1//2)    little co-group of order 24  irreps #1 #2 #3 of dimension [2, 2, 4]  (1 in the star)
+  k = (1//2, 0//1, 1//2)    little co-group of order 8   irreps #1 #2 of dimension [2, 2]  (3 in the star)</code></pre><p>At A = (0, 0, 1/2) the irreps have dimensions 2, 2 and 4.</p><h2 id="P2_13"><a class="docs-heading-anchor" href="#P2_13">P2_13</a><a id="P2_13-1"></a><a class="docs-heading-anchor-permalink" href="#P2_13" title="Permalink"></a></h2><pre><code class="language-julia hljs">x = 0.1
 unitcell = make_unitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
 addsite!(unitcell, &quot;S1&quot;, FractCoord([x, x, x]))
 addsite!(unitcell, &quot;S2&quot;, FractCoord([0.5 - x, 1 - x, x + 0.5]))
@@ -77,10 +79,10 @@ catch err
     println()
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">  order of the group: 8 translations x 12 representatives
   representatives with a fractional translation: 9
-  k = (0//1, 0//1, 0//1)    little co-group of order 12  irreps of dimension [1, 1, 1, 3]  (1 in the star)
-  k = (1//2, 0//1, 0//1)    little co-group of order 4   irreps of dimension [2]  (3 in the star)
-  k = (1//2, 1//2, 0//1)    little co-group of order 4   irreps of dimension [1, 1, 1, 1]  (3 in the star)
-  k = (1//2, 1//2, 1//2)    little co-group of order 12  irreps of dimension Int64[]  (1 in the star)
+  k = (0//1, 0//1, 0//1)    little co-group of order 12  irreps A ¹E ²E T of dimension [1, 1, 1, 3]  (1 in the star)
+  k = (1//2, 0//1, 0//1)    little co-group of order 4   irreps #1 of dimension [2]  (3 in the star)
+  k = (1//2, 1//2, 0//1)    little co-group of order 4   irreps #1 #2 #3 #4 of dimension [1, 1, 1, 1]  (3 in the star)
+  k = (1//2, 1//2, 1//2)    little co-group of order 12  irreps  of dimension Int64[]  (1 in the star)
 
   the little group of momentum Rational{Int64}[1//2, 1//2, 1//2] has irreps which are not induced from one-dimensional representations of subgroups; these are not supported (found irreps of dimensions Int64[] for the little co-group of order 12)</code></pre><h2 id="Monkhorst-Pack-grids"><a class="docs-heading-anchor" href="#Monkhorst-Pack-grids">Monkhorst-Pack grids</a><a id="Monkhorst-Pack-grids-1"></a><a class="docs-heading-anchor-permalink" href="#Monkhorst-Pack-grids" title="Permalink"></a></h2><p>momenta in units of the reciprocal lattice vectors of the primitive cell</p><pre><code class="language-julia hljs">for (name, grid) in [
     (&quot;4x4x4 Monkhorst-Pack&quot;, monkhorst_pack(4, 4, 4)),
@@ -96,4 +98,4 @@ end</code></pre><pre class="documenter-example-output"><code class="nohighlight 
   with time reversal: 10 irreducible
 4x4x4 Γ-centred      grid for diamond: 64 points, 8 irreducible
   weights: [1, 8, 4, 6, 24, 12, 3, 6]
-  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../../API/basic/">Basic »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 14:13">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../../API/basic/">Basic »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 15:42">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

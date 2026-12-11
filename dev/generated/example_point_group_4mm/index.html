@@ -15,7 +15,7 @@ println(&quot;symmetry: &quot;, point_symmetry.hermann_mauguin)
 println(&quot;order: &quot;, group_order(point_symmetry))
 println(&quot;irreducible_representations:&quot;)
 for irrep_index in 1:num_irreps(point_symmetry)
-    println(&quot;- name: GM($irrep_index)&quot;)
+    println(&quot;- name: &quot;, irrep_name(point_symmetry, irrep_index))
     println(&quot;  elements:&quot;)
     for (ename, mat) in zip(element_names(point_symmetry), irrep(point_symmetry, irrep_index))
         println(&quot;  - name: \&quot;$ename\&quot;&quot;)
@@ -30,7 +30,7 @@ for irrep_index in 1:num_irreps(point_symmetry)
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">symmetry: 4mm
 order: 8
 irreducible_representations:
-- name: GM(1)
+- name: A₁
   elements:
   - name: &quot;1&quot;
     matrix: 1
@@ -48,7 +48,7 @@ irreducible_representations:
     matrix: 1
   - name: &quot;m&lt;sub&gt;1-10&lt;/sub&gt;&quot;
     matrix: 1
-- name: GM(2)
+- name: B₁
   elements:
   - name: &quot;1&quot;
     matrix: 1
@@ -66,7 +66,7 @@ irreducible_representations:
     matrix: -1
   - name: &quot;m&lt;sub&gt;1-10&lt;/sub&gt;&quot;
     matrix: -1
-- name: GM(3)
+- name: B₂
   elements:
   - name: &quot;1&quot;
     matrix: 1
@@ -84,7 +84,7 @@ irreducible_representations:
     matrix: 1
   - name: &quot;m&lt;sub&gt;1-10&lt;/sub&gt;&quot;
     matrix: 1
-- name: GM(4)
+- name: A₂
   elements:
   - name: &quot;1&quot;
     matrix: 1
@@ -102,7 +102,7 @@ irreducible_representations:
     matrix: -1
   - name: &quot;m&lt;sub&gt;1-10&lt;/sub&gt;&quot;
     matrix: -1
-- name: GM(5)
+- name: E
   elements:
   - name: &quot;1&quot;
     matrix: |-
@@ -135,4 +135,4 @@ irreducible_representations:
   - name: &quot;m&lt;sub&gt;1-10&lt;/sub&gt;&quot;
     matrix: |-
         -1   0
-         0   1</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_point_group_elements/">« Point Group Elements</a><a class="docs-footer-nextpage" href="../example_little_group_2d/">Little Group in 2D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 14:13">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+         0   1</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_point_group_elements/">« Point Group Elements</a><a class="docs-footer-nextpage" href="../example_little_group_2d/">Little Group in 2D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 15:42">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

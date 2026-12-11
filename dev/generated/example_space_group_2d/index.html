@@ -6,12 +6,14 @@ function report(ssym::SpaceSymmetry)
     println(&quot;  order of the group: &quot;, group_order(tsym), &quot; translations x &quot;, length(representatives(ssym)), &quot; representatives&quot;)
     println(&quot;  symmorphic in this setting: &quot;, issymmorphic(ssym))
     println(&quot;  representatives: &quot;, join(element_names(ssym)[1, :], &quot;; &quot;))
-    println(&quot;  momentum       size of the little co-group, dimensions of the irreps&quot;)
+    println(&quot;  momentum       size of the little co-group, irreps&quot;)
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        dims = irrep_dimension.(little_irreps(ssym, ik))
-        println(&quot;  &quot;, rpad(join(string.(k), &quot;, &quot;), 15), rpad(length(little), 4), dims, &quot;   (&quot;, weight, &quot; in the star)&quot;)
+        # Mulliken symbols of the irreps of the little co-group, for the point operations about
+        # the centre of the symmetry. `#n` when there is no such correspondence.
+        names = [irrep_name(ssym, irrep) for irrep in little_irreps(ssym, ik)]
+        println(&quot;  &quot;, rpad(join(string.(k), &quot;, &quot;), 15), rpad(length(little), 4), join(names, &quot; &quot;), &quot;   (&quot;, weight, &quot; in the star)&quot;)
     end
     println()
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">report (generic function with 1 method)</code></pre><h2 id="Shastry-Sutherland-lattice:-Wyckoff-position-4c-of-p4gm"><a class="docs-heading-anchor" href="#Shastry-Sutherland-lattice:-Wyckoff-position-4c-of-p4gm">Shastry-Sutherland lattice: Wyckoff position 4c of p4gm</a><a id="Shastry-Sutherland-lattice:-Wyckoff-position-4c-of-p4gm-1"></a><a class="docs-heading-anchor-permalink" href="#Shastry-Sutherland-lattice:-Wyckoff-position-4c-of-p4gm" title="Permalink"></a></h2><pre><code class="language-julia hljs">x = 0.2
@@ -32,13 +34,13 @@ report(p4gm)</code></pre><pre class="documenter-example-output"><code class="noh
   order of the group: 16 translations x 8 representatives
   symmorphic in this setting: false
   representatives: x,y; -y,x; -x+1/2,y+1/2; -x,-y; y+1/2,x+1/2; -y+1/2,-x+1/2; y,-x; x+1/2,-y+1/2
-  momentum       size of the little co-group, dimensions of the irreps
-  0//1, 0//1     8   [1, 1, 1, 1, 2]   (1 in the star)
-  1//4, 0//1     2   [1, 1]   (4 in the star)
-  1//2, 0//1     4   [2]   (2 in the star)
-  1//4, 1//4     2   [1, 1]   (4 in the star)
-  1//2, 1//4     2   [1, 1]   (4 in the star)
-  1//2, 1//2     8   [1, 1, 1, 1, 2]   (1 in the star)</code></pre><p>At X = (1/2, 0) the only irrep is two-dimensional: a degeneracy forced by the glide.</p><pre><code class="language-julia hljs">p4gm_embedding = embed(lattice, p4gm)
+  momentum       size of the little co-group, irreps
+  0//1, 0//1     8   A₁ B₁ A₂ B₂ E   (1 in the star)
+  1//4, 0//1     2   A′ A″   (4 in the star)
+  1//2, 0//1     4   #1   (2 in the star)
+  1//4, 1//4     2   A′ A″   (4 in the star)
+  1//2, 1//4     2   #1 #2   (4 in the star)
+  1//2, 1//2     8   #1 #2 #3 #4 #5   (1 in the star)</code></pre><p>At X = (1/2, 0) the only irrep is two-dimensional: a degeneracy forced by the glide.</p><pre><code class="language-julia hljs">p4gm_embedding = embed(lattice, p4gm)
 println(&quot;  the glide permutes the sites of the first unit cell as &quot;, element(p4gm_embedding, 1, findfirst(==(glide), representatives(p4gm))).permutation.map[1:4])
 println()</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">  the glide permutes the sites of the first unit cell as [19, 16, 1, 30]</code></pre><h2 id="Kagome-lattice"><a class="docs-heading-anchor" href="#Kagome-lattice">Kagome lattice</a><a id="Kagome-lattice-1"></a><a class="docs-heading-anchor-permalink" href="#Kagome-lattice" title="Permalink"></a></h2><pre><code class="language-julia hljs">latticevectors = [1 -0.5; 0 0.5*sqrt(3.0)]
 psym = PointSymmetryDatabase.find2d(&quot;6mm&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">PointSymmetry(PointOperation{Int64}[PointOperation{Int64}([1 0; 0 1]), PointOperation{Int64}([0 -1; 1 -1]), PointOperation{Int64}([-1 1; -1 0]), PointOperation{Int64}([-1 0; 0 -1]), PointOperation{Int64}([0 1; -1 1]), PointOperation{Int64}([1 -1; 1 0]), PointOperation{Int64}([0 -1; -1 0]), PointOperation{Int64}([-1 1; 0 1]), PointOperation{Int64}([1 0; 1 -1]), PointOperation{Int64}([0 1; 1 0]), PointOperation{Int64}([1 -1; 0 -1]), PointOperation{Int64}([-1 0; -1 1])], FiniteGroup([1 2 … 11 12; 2 3 … 10 11; … ; 11 12 … 1 2; 12 10 … 3 1], [1, 3, 3, 2, 6, 6, 2, 2, 2, 2, 2, 2], [1, 3, 2, 4, 6, 5, 7, 8, 9, 10, 11, 12], [[1], [2, 3], [4], [5, 6], [7, 8, 9], [10, 11, 12]]), [2, 4, 7], [[1], [10, 11, 12], [4], [2, 3], [7, 8, 9], [5, 6]], ComplexF64[1.0 + 0.0im 1.0 + 0.0im … 1.0 + 0.0im 1.0 + 0.0im; 1.0 + 0.0im -1.0 + 0.0im … -1.0 + 0.0im 1.0 + 0.0im; … ; 2.0 + 0.0im 0.0 + 0.0im … 0.0 + 0.0im -1.0 + 0.0im; 2.0 + 0.0im 0.0 + 0.0im … 0.0 + 0.0im 1.0 + 0.0im], Vector{Matrix{ComplexF64}}[[[1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;]], [[1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;]], [[1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;]], [[1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;], [-1.0 + 0.0im;;]], [[1.0 + 0.0im 0.0 + 0.0im; 0.0 + 0.0im 1.0 + 0.0im], [-0.5 + 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 - 0.8660254037844385im], [-0.5 - 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 + 0.8660254037844385im], [1.0 + 0.0im 0.0 + 0.0im; 0.0 + 0.0im 1.0 + 0.0im], [-0.5 + 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 - 0.8660254037844385im], [-0.5 - 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 + 0.8660254037844385im], [0.0 + 0.0im 1.0 + 0.0im; 1.0 + 0.0im 0.0 + 0.0im], [0.0 + 0.0im -0.5 - 0.8660254037844385im; -0.5 + 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im -0.5 + 0.8660254037844385im; -0.5 - 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im 1.0 + 0.0im; 1.0 + 0.0im 0.0 + 0.0im], [0.0 + 0.0im -0.5 - 0.8660254037844385im; -0.5 + 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im -0.5 + 0.8660254037844385im; -0.5 - 0.8660254037844385im 0.0 + 0.0im]], [[1.0 + 0.0im 0.0 + 0.0im; 0.0 + 0.0im 1.0 + 0.0im], [-0.5 + 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 - 0.8660254037844385im], [-0.5 - 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im -0.5 + 0.8660254037844385im], [-1.0 + 0.0im 0.0 + 0.0im; 0.0 + 0.0im -1.0 + 0.0im], [0.5 - 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im 0.5 + 0.8660254037844385im], [0.5 + 0.8660254037844385im 0.0 + 0.0im; 0.0 + 0.0im 0.5 - 0.8660254037844385im], [0.0 + 0.0im 1.0 + 0.0im; 1.0 + 0.0im 0.0 + 0.0im], [0.0 + 0.0im -0.5 - 0.8660254037844385im; -0.5 + 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im -0.5 + 0.8660254037844385im; -0.5 - 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im -1.0 + 0.0im; -1.0 + 0.0im 0.0 + 0.0im], [0.0 + 0.0im 0.5 + 0.8660254037844385im; 0.5 - 0.8660254037844385im 0.0 + 0.0im], [0.0 + 0.0im 0.5 - 0.8660254037844385im; 0.5 + 0.8660254037844385im 0.0 + 0.0im]]], [&quot;1&quot;, &quot;3&lt;sup&gt;+&lt;/sup&gt;&quot;, &quot;3&lt;sup&gt;-&lt;/sup&gt;&quot;, &quot;2&quot;, &quot;6&lt;sup&gt;-&lt;/sup&gt;&quot;, &quot;6&lt;sup&gt;+&lt;/sup&gt;&quot;, &quot;m&lt;sub&gt;11&lt;/sub&gt;&quot;, &quot;m&lt;sub&gt;10&lt;/sub&gt;&quot;, &quot;m&lt;sub&gt;01&lt;/sub&gt;&quot;, &quot;m&lt;sub&gt;1-1&lt;/sub&gt;&quot;, &quot;m&lt;sub&gt;12&lt;/sub&gt;&quot;, &quot;m&lt;sub&gt;21&lt;/sub&gt;&quot;], [[1 0; 0 1], [0 -1; 1 -1], [-1 1; -1 0], [-1 0; 0 -1], [0 1; -1 1], [1 -1; 1 0], [0 -1; -1 0], [-1 1; 0 1], [1 0; 1 -1], [0 1; 1 0], [1 -1; 0 -1], [-1 0; -1 1]], &quot;6mm&quot;, &quot;C&lt;sub&gt;6v&lt;/sub&gt;&quot;)</code></pre><p>sixfold axis (centre of a hexagon) at the origin</p><pre><code class="language-julia hljs">unitcell = make_unitcell(latticevectors; SiteType=String)
@@ -54,11 +56,11 @@ report(p6mm)</code></pre><pre class="documenter-example-output"><code class="noh
   order of the group: 12 translations x 12 representatives
   symmorphic in this setting: true
   representatives: x,y; -y,x-y; -x,-y; -y,-x; -x+y,-x; y,-x+y; -x+y,y; y,x; x,x-y; x-y,x; x-y,-y; -x,-x+y
-  momentum       size of the little co-group, dimensions of the irreps
-  0//1, 0//1     12  [1, 1, 1, 1, 2, 2]   (1 in the star)
-  1//6, 2//3     2   [1, 1]   (6 in the star)
-  1//3, 1//3     6   [1, 1, 2]   (2 in the star)
-  1//2, 0//1     4   [1, 1, 1, 1]   (3 in the star)</code></pre><p>the same lattice with the origin at site A: the sixfold axis is now at c = [1/2, 0], and the point operation M about c is {M | c - M c}</p><pre><code class="language-julia hljs">unitcell_shifted = make_unitcell(latticevectors; SiteType=String)
+  momentum       size of the little co-group, irreps
+  0//1, 0//1     12  A₁ B₁ A₂ B₂ E₂ E₁   (1 in the star)
+  1//6, 2//3     2   A′ A″   (6 in the star)
+  1//3, 1//3     6   A₁ A₂ E   (2 in the star)
+  1//2, 0//1     4   A₁ B₁ A₂ B₂   (3 in the star)</code></pre><p>the same lattice with the origin at site A: the sixfold axis is now at c = [1/2, 0], and the point operation M about c is {M | c - M c}</p><pre><code class="language-julia hljs">unitcell_shifted = make_unitcell(latticevectors; SiteType=String)
 addsite!(unitcell_shifted, &quot;A&quot;, FractCoord([0.0, 0.0]))
 addsite!(unitcell_shifted, &quot;B&quot;, FractCoord([0.0, 0.5]))
 addsite!(unitcell_shifted, &quot;C&quot;, FractCoord([0.5, 0.5]))
@@ -74,11 +76,11 @@ println(&quot;  compatible with the original lattice: &quot;, iscompatible(latti
   order of the group: 12 translations x 12 representatives
   symmorphic in this setting: false
   representatives: x,y; -y+1/2,x-y+1/2; -x,-y; -y+1/2,-x+1/2; -x+y,-x+1/2; y+1/2,-x+y+1/2; -x+y,y; y+1/2,x+1/2; x,x-y+1/2; x-y,x+1/2; x-y,-y; -x,-x+y+1/2
-  momentum       size of the little co-group, dimensions of the irreps
-  0//1, 0//1     12  [1, 1, 1, 1, 2, 2]   (1 in the star)
-  1//6, 2//3     2   [1, 1]   (6 in the star)
-  1//3, 1//3     6   [1, 1, 2]   (2 in the star)
-  1//2, 0//1     4   [1, 1, 1, 1]   (3 in the star)
+  momentum       size of the little co-group, irreps
+  0//1, 0//1     12  A₁ B₁ A₂ B₂ E₂ E₁   (1 in the star)
+  1//6, 2//3     2   A″ A′   (6 in the star)
+  1//3, 1//3     6   A₁ A₂ E   (2 in the star)
+  1//2, 0//1     4   B₁ A₁ B₂ A₂   (3 in the star)
 
   compatible with the shifted lattice : true
-  compatible with the original lattice: false</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_1d/">« Space Group in 1D</a><a class="docs-footer-nextpage" href="../example_space_group_3d/">Space Groups in 3D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 14:13">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  compatible with the original lattice: false</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_1d/">« Space Group in 1D</a><a class="docs-footer-nextpage" href="../example_space_group_3d/">Space Groups in 3D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 15:42">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
