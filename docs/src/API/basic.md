@@ -48,6 +48,7 @@ LatticeTools.getorbitalindex
 LatticeTools.getorbitalname
 LatticeTools.getorbitalsiteindex
 LatticeTools.getorbitalcoord
+LatticeTools.getorbitalindexcoord
 LatticeTools.carte2fract(::UnitCell, ::CarteCoord)
 LatticeTools.fract2carte(::UnitCell, ::FractCoord)
 LatticeTools.whichunitcell

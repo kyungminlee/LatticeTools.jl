@@ -18,6 +18,7 @@ export getorbital
 export getorbitalindex
 export getorbitalsiteindex
 export getorbitalcoord
+export getorbitalindexcoord
 export getorbitalname
 
 export carte2fract,
@@ -375,6 +376,71 @@ end
 
 
 """
+    addorbital!(unitcell, orbitalname, coord::FractCoord; sitename=orbitalname, tol=√ϵ)
+
+Add an orbital to the unit cell, at the site located at `coord`.
+If the unit cell has no site there, a site of name `sitename` is added first.
+Return the index of the new orbital.
+
+This form always reads a `FractCoord` as a location, never as the name of a site.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `orbitalname ::O`
+* `coord ::FractCoord`
+
+# Optional Arguments
+* `sitename`: name of the site to add, if there is no site at `coord`
+* `tol=√ϵ`: tolerance in comparing `coord` with the coordinates of the sites
+"""
+function addorbital!(
+    uc::UnitCell{S, O},
+    orbitalname::O,
+    coord::FractCoord;
+    sitename=orbitalname,
+    tol::Real=Base.rtoldefault(Float64),
+) where {S, O}
+    return _addorbitalat!(uc, orbitalname, coord, sitename, tol)
+end
+
+
+# Resolves the ambiguity with `addorbital!(unitcell, orbitalname, sitename)` when a
+# `FractCoord` is a valid name of a site.
+function addorbital!(
+    uc::UnitCell{S, O},
+    orbitalname::O,
+    coord::FractCoord;
+    sitename=orbitalname,
+    tol::Real=Base.rtoldefault(Float64),
+) where {S>:FractCoord, O}
+    return _addorbitalat!(uc, orbitalname, coord, sitename, tol)
+end
+
+
+function _addorbitalat!(uc::UnitCell{S, O}, orbitalname::O, coord::FractCoord, sitename, tol::Real) where {S, O}
+    if dimension(coord) != dimension(uc)
+        throw(ArgumentError("coord has wrong dimension"))
+    elseif haskey(uc.orbitalindices, orbitalname)
+        throw(ArgumentError("duplicate orbital name"))
+    end
+    (siteindex, R) = findsiteindex(uc, coord; tol=tol)
+    if siteindex > 0
+        iszero(R) || throw(ArgumentError(
+            "site $(getsitename(uc, siteindex)) is at $(getsitecoord(uc, siteindex)), " *
+            "which differs from $(coord) by the lattice vector $(R)"
+        ))
+    else
+        sitename isa S || throw(ArgumentError(
+            "there is no site at $(coord), and $(repr(sitename)) is not a valid name " *
+            "of a new site (the site type is $(S)); give `sitename`"
+        ))
+        siteindex = addsite!(uc, sitename, coord)
+    end
+    return addorbital!(uc, orbitalname, siteindex)
+end
+
+
+"""
     hasorbital(unitcell, name)
 
 Test whether the unit cell contains the orbital of given name.
@@ -467,6 +533,41 @@ Get the fractional coordinates of the orbital at the given index, i.e. those of 
 """
 function getorbitalcoord(uc::UnitCell, index::Integer)
     return getsitecoord(uc, getorbitalsiteindex(uc, index))
+end
+
+
+"""
+    getorbitalcoord(unitcell, name)
+
+Get the fractional coordinates of the orbital of the given name, i.e. those of its site.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `name ::O`
+
+# Return
+* `FractCoord`
+"""
+function getorbitalcoord(uc::UnitCell{S, O}, name::O) where {S, O}
+    return getorbitalcoord(uc, getorbitalindex(uc, name))
+end
+
+
+"""
+    getorbitalindexcoord(unitcell, name)
+
+Get the index and the fractional coordinates of the orbital of the given name.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `name ::O`
+
+# Return
+* `(index, coord)`
+"""
+function getorbitalindexcoord(uc::UnitCell{S, O}, name::O) where {S, O}
+    index = getorbitalindex(uc, name)
+    return (index, getorbitalcoord(uc, index))
 end
 
 

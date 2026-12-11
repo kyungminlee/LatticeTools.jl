@@ -107,6 +107,45 @@ using LatticeTools
         @test getorbitalcoord(uc, 3) == getsitecoord(uc, 2)
     end
 
+    @testset "orbital at a coordinate" begin
+        uc = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String, OrbitalType=String)
+        fc1 = FractCoord([0, 0], [0.5, 0.0])
+        fc2 = FractCoord([0, 0], [0.0, 0.5])
+        @test addorbital!(uc, "Ox", fc1) == 1
+        @test addorbital!(uc, "Oy", fc2) == 2
+        @test numsites(uc) == 2
+        @test getsitename(uc, 1) == "Ox" && getsitecoord(uc, 1) == fc1
+        # a second orbital at an existing site
+        @test addorbital!(uc, "Ox2", fc1) == 3
+        @test numsites(uc) == 2
+        @test getorbitalsiteindex(uc, 3) == 1
+        # a new site with a name of its own
+        @test addorbital!(uc, "d", FractCoord([0, 0], [0.5, 0.5]); sitename="Cu") == 4
+        @test getsitename(uc, 3) == "Cu"
+        @test getorbitalcoord(uc, "d") == FractCoord([0, 0], [0.5, 0.5])
+        @test getorbitalcoord(uc, "Ox2") == fc1
+        @test getorbitalindexcoord(uc, "Oy") == (2, fc2)
+        @test_throws KeyError getorbitalcoord(uc, "nope")
+        @test_throws ArgumentError addorbital!(uc, "Ox", fc1)  # duplicate orbital
+        @test_throws ArgumentError addorbital!(uc, "z", FractCoord([0], [0.5]))
+        @test_throws ArgumentError addorbital!(uc, "z", FractCoord([1, 0], [0.5, 0.0]))
+        @test_throws ArgumentError addorbital!(uc, "z", FractCoord([0, 0], [0.25, 0.0]); sitename="Cu")
+        @test numorbitals(uc) == 4 && numsites(uc) == 3
+
+        # the name of the orbital is not a valid name of a site
+        uc2 = makeunitcell(1.0; SiteType=String, OrbitalType=Symbol)
+        @test_throws ArgumentError addorbital!(uc2, :s, FractCoord([0], [0.0]))
+        @test numsites(uc2) == 0 && numorbitals(uc2) == 0
+        @test addorbital!(uc2, :s, FractCoord([0], [0.0]); sitename="A") == 1
+
+        # untyped names, and rational coordinates
+        uc3 = makeunitcell(1.0)
+        @test addorbital!(uc3, :up, FractCoord([0], [1//2])) == 1
+        @test addorbital!(uc3, :dn, FractCoord([0], [0.5])) == 2
+        @test numsites(uc3) == 1
+        @test isexact(getorbitalcoord(uc3, :dn))
+    end
+
     @testset "Methods Exceptions" begin
         uc = makeunitcell(latticevectors; SiteType=String)
         addsite!(uc, "Ox", FractCoord([0, 0], [0.0, 0.0]))
