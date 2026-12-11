@@ -385,9 +385,11 @@ symmetry_center(sym::SpaceSymmetryEmbedding) = symmetry_center(sym.symmetry)
 
 
 """
-    irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep)
+    irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep; notation=:mulliken)
 
 Return the name of the irrep of the little group of a momentum `k`.
+
+# `notation=:mulliken`
 
 When the irrep is, up to phase factors, an irrep `Γ` of the little co-group (a point group),
 the name is the Mulliken symbol of `Γ` (see [`mulliken_symbol`](@ref)), e.g. `"A₁"`, `"B₂u"`,
@@ -404,8 +406,37 @@ which of the centres is taken as `c`.
 Otherwise (momentum at the Brillouin zone boundary of a nonsymmorphic space group, with the
 operations of the little group combined such that no such `Γ` exists), the name is `"#n"`,
 where `n` is the position of the irrep in [`little_irreps`](@ref).
+
+# `notation=:cdml`
+
+The label of Cracknell, Davies, Miller and Love, as used by the Bilbao Crystallographic
+Server and ISOTROPY: the letter of the momentum and the number of the irrep, e.g. `"Γ₁⁺"`,
+`"X₁"`, `"M₅"`, `"Δ₂"`. This covers the nonsymmorphic groups at the zone boundary as well.
+It needs the tables of Crystalline.jl, and is available after `using Crystalline`.
+
+The space group is brought to its standard setting by [`identify_space_group`](@ref), and
+the irrep is identified by its characters. Note the following.
+
+* The tables use the convention `D({E|R}) = cis(+2π k⋅R)` for a lattice translation `R`,
+  while that of this package is `cis(-2π k⋅R)`. The label is that of the same
+  representation of the space group, which in the tables is at the momentum `-k`. The two
+  differ only when `-k` is not in the star of `k`.
+* The label depends on the transformation to the standard setting, which is not unique
+  (see [`identify_space_group`](@ref)); e.g. the labels at the zone boundary change with
+  the choice of the origin.
+* On the lines and planes of a nonsymmorphic group, the number of an irrep depends on the
+  range of the parameter of the momentum. The one closest to zero is taken.
+* When the tables have no entry for the momentum (some momenta which are special only in
+  groups of a lower symmetry than that of their lattice), the name of
+  `notation=:mulliken` is returned.
 """
-function irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep)
+function irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep; notation::Symbol=:mulliken)
+    if notation == :cdml
+        name = _space_group_backend().irrep_name(sym, irrep)
+        isnothing(name) || return name
+    elseif notation != :mulliken
+        throw(ArgumentError("notation should be :mulliken or :cdml"))
+    end
     k = sym.normal.fractional_momenta[irrep.momentum_index]
     reps = sym.representatives[irrep.little_cogroup]
     c = something(symmetry_center(sym), zeros(Rational{Int}, length(k)))
@@ -423,12 +454,12 @@ function irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep)
     isnothing(n) && throw(ArgumentError("irrep is not an irrep of the little group of the space symmetry"))
     return "#$n"
 end
-irrep_name(sym::SpaceSymmetryEmbedding, irrep::SpaceIrrep) = irrep_name(sym.symmetry, irrep)
+irrep_name(sym::SpaceSymmetryEmbedding, irrep::SpaceIrrep; kwargs...) = irrep_name(sym.symmetry, irrep; kwargs...)
 
 
 """
-    irrep_name(sic::SpaceIrrepComponent)
+    irrep_name(sic::SpaceIrrepComponent; notation=:mulliken)
 
 Return the name of the irrep of the little group. See [`irrep_name(::SpaceSymmetry, ::SpaceIrrep)`](@ref).
 """
-irrep_name(sic::SpaceIrrepComponent) = irrep_name(sic.symmetry, sic.irrep)
+irrep_name(sic::SpaceIrrepComponent; kwargs...) = irrep_name(sic.symmetry, sic.irrep; kwargs...)

@@ -27,6 +27,29 @@ Modules = [LatticeTools]
 Pages = ["Space/spaceirrep.jl"]
 ```
 
+## Space Group Database
+
+The tables of the space groups and of the irreps of their little groups are those of
+[Crystalline.jl](https://github.com/thchr/Crystalline.jl), which is a weak dependency:
+the functions below, and `irrep_name` with `notation=:cdml`, work once it is loaded.
+
+```julia
+using LatticeTools
+using Crystalline
+
+id = identify_space_group(ssym)                 # (number=12, symbol="p4gm", ...)
+irrep_name(ssym, irrep; notation=:cdml)         # "M₅"
+```
+
+The space group is identified by LatticeTools itself, by a search for the change of the
+basis and of the origin which bring the standard setting of the tables to the given
+operations.
+
+```@autodocs
+Modules = [LatticeTools]
+Pages = ["Space/spacegroupsetting.jl"]
+```
+
 ## Momentum Grids
 
 ```@autodocs

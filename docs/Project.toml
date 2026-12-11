@@ -1,4 +1,5 @@
 [deps]
+Crystalline = "ae5e2be0-a263-11e9-351e-f94dad1eb351"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
 LatticeTools = "8a267902-5e0e-44c3-8ef8-9b2b5c352816"

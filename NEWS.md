@@ -1,5 +1,19 @@
 # News
 
+## 0.13.2
+
+* Crystalline.jl is a weak dependency. Once it is loaded (`using Crystalline`),
+  * `identify_space_group(ssym)` identifies the space group of a `SpaceSymmetry` among
+    the 2 line groups, 17 plane groups and 230 space groups, and returns its number, its
+    Hermann-Mauguin symbol, and the change of the basis and of the origin from the
+    standard setting. The search for the setting is done by LatticeTools.
+  * `irrep_name(ssym, irrep; notation=:cdml)` and `irrep_name(component; notation=:cdml)`
+    return the standard label of an irrep of the little group (`Γ₁⁺`, `X₁`, `M₅`, ...;
+    Cracknell-Davies-Miller-Love, as in ISOTROPY and the Bilbao Crystallographic Server),
+    including the irreps at the zone boundary of nonsymmorphic groups, which have no
+    Mulliken symbol.
+* New example: standard names of the irreps of p4gm, p6mm and Fd-3m.
+
 ## 0.13.1
 
 * Standard names of the irreducible representations.

@@ -17,6 +17,7 @@ for filename in [
     "example_space_group_1d.jl",
     "example_space_group_2d.jl",
     "example_space_group_3d.jl",
+    "example_space_group_names.jl",
 ]
     example = joinpath(example_directory, filename)
     Literate.markdown(example, output_directory)
@@ -52,6 +53,7 @@ makedocs(
             "Space Group in 1D" => "generated/example_space_group_1d.md",
             "Space Groups in 2D" => "generated/example_space_group_2d.md",
             "Space Groups in 3D" => "generated/example_space_group_3d.md",
+            "Standard Names of Space Group Irreps" => "generated/example_space_group_names.md",
         ],
         "API Reference" => [
             "Basic" => "API/basic.md",

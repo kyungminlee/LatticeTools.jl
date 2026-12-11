@@ -1,7 +1,7 @@
 name = "LatticeTools"
 uuid = "8a267902-5e0e-44c3-8ef8-9b2b5c352816"
 authors = ["Kyungmin Lee"]
-version = "0.13.1"
+version = "0.13.2"
 
 [deps]
 GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
@@ -10,8 +10,15 @@ LinearAlgebraX = "9b3f67b0-2d00-526e-9884-9e4938f8fb88"
 MathExpr = "7e419fb4-4148-4024-80a8-2502d26d6b11"
 YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
+[weakdeps]
+Crystalline = "ae5e2be0-a263-11e9-351e-f94dad1eb351"
+
+[extensions]
+LatticeToolsCrystallineExt = "Crystalline"
+
 [compat]
 Combinatorics = "1"
+Crystalline = "0.6, 0.7"
 GroupTools = "0.7.2"
 julia = "1.10"
 LinearAlgebra = "1"
@@ -21,8 +28,9 @@ Test = "1"
 YAML = "0.4"
 
 [extras]
+Crystalline = "ae5e2be0-a263-11e9-351e-f94dad1eb351"
 Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "Combinatorics"]
+test = ["Test", "Combinatorics", "Crystalline"]

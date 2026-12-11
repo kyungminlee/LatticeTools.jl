@@ -40,6 +40,7 @@ include("Symmorphic/symmorphicirrep.jl")
 include("Space/spacesymmetry.jl")
 include("Space/spaceirrep.jl")
 include("Space/momentumgrid.jl")
+include("Space/spacegroupsetting.jl")
 
 
 include("momentumpath.jl")
