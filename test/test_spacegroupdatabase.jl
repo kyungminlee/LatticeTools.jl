@@ -97,6 +97,34 @@ end
             @test !any(startswith("#"), names)
             @test length(unique(filter(isletter, name) for name in names)) == 1
         end
+        @test star_consistent(ssym)
+    end
+
+    # the irrep at the momentum g k, conjugate by g to an irrep at k, has the same label
+    function star_consistent(ssym)
+        momenta = ssym.normal.fractional_momenta
+        reps = ssym.representatives
+        for (ik, k) in enumerate(momenta), x in little_irreps(ssym, ik)
+            name = irrep_name(ssym, x; notation=:cdml)
+            for g in reps
+                m = Rational{Int}.(g.matrix)
+                k2 = mod.(transpose(inv(m)) * k, 1)
+                ys = little_irreps(ssym, findfirst(==(k2), momenta))
+                cogroup = first(ys).little_cogroup
+                characters = zeros(ComplexF64, length(cogroup))
+                for (j, i) in enumerate(x.little_cogroup)
+                    # g r g⁻¹ = {E|R} r′
+                    w = m * reps[i].matrix * inv(m)
+                    t = m * reps[i].translation + g.translation - w * g.translation
+                    l = findfirst(i2 -> reps[i2].matrix == w, cogroup)
+                    R = t - reps[cogroup[l]].translation
+                    characters[l] = x.characters[j] / cis(-2π * dot(k2, R))
+                end
+                y = only(y for y in ys if isapprox(y.characters, characters; atol=1e-8))
+                irrep_name(ssym, y; notation=:cdml) == name || return false
+            end
+        end
+        return true
     end
 
     square = [1.0 0.0; 0.0 1.0]
@@ -275,6 +303,28 @@ end
                 @test (id.number, id.symbol) == (number, symbol)
                 test_labels(ssym)
             end
+
+            # the parameter of a line is in (-1/2, 1/2]: the labels on the screw axis of P4₁ are
+            # continuous through Γ, and are permuted across the zone boundary
+            ssym = make_symmetry(cubic, [1 0 0; 0 1 0; 0 0 8], [SpaceOperation(c4, [0, 0, 1//4])])
+            function screw_labels(k)
+                irreps = little_irreps(ssym, findfirst(==(k), ssym.normal.fractional_momenta))
+                # the representative is {4|0,0,1/4}
+                j = findfirst(i -> ssym.representatives[i].matrix == c4, first(irreps).little_cogroup)
+                return Dict(
+                    round(Int, angle(x.characters[j] / cis(-2π * k[3] / 4)) / (π / 2)) => irrep_name(ssym, x; notation=:cdml)
+                    for x in irreps
+                )
+            end
+            inside = screw_labels([0, 0, 1//8])
+            @test Set(values(inside)) == Set(["Λ₁", "Λ₂", "Λ₃", "Λ₄"])
+            @test screw_labels([0, 0, 1//4]) == inside
+            @test screw_labels([0, 0, 3//8]) == inside
+            for k in ([0, 0, 5//8], [0, 0, 3//4], [0, 0, 7//8])
+                outside = screw_labels(k)
+                @test all(outside[mod(n + 1, -1:2)] == inside[n] for n in -1:2)
+            end
+            test_labels(ssym)
 
             # diamond, Fd-3m, with the primitive lattice vectors of the fcc lattice.
             fcc = [0.0 0.5 0.5; 0.5 0.0 0.5; 0.5 0.5 0.0]

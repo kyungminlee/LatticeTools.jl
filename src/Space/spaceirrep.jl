@@ -583,7 +583,14 @@ the irrep is identified by its characters. Note the following.
   (see [`identify_space_group`](@ref)); e.g. the labels at the zone boundary change with
   the choice of the origin.
 * On the lines and planes of a nonsymmorphic group, the number of an irrep depends on the
-  range of the parameter of the momentum. The one closest to zero is taken.
+  range of the parameter `α` of the momentum, e.g. `Λ = (0, 0, α)`: the irreps of the tables
+  are continuous in `α`, and are permuted by `α → α + 1` when the little group has a screw
+  axis or a glide plane. Among the momenta of the star, the one with the parameter closest
+  to zero is taken (the positive one of `±α`), so `-1/2 < α ≤ 1/2`. The labels are thus
+  continuous through `Γ`, and change only across the Brillouin zone boundary.
+* The label is the same for all the momenta of a star, i.e. an irrep at `k` and the
+  conjugate irrep at a symmetry-equivalent momentum, which induce the same representation
+  of the space group, have the same label.
 * When the tables have no entry for the momentum (some momenta which are special only in
   groups of a lower symmetry than that of their lattice), the name of
   `notation=:mulliken` is returned.
