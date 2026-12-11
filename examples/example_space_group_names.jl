@@ -52,9 +52,9 @@ report(p4gm)
 
 latticevectors = [1 -0.5; 0 0.5*sqrt(3.0)]
 unitcell = make_unitcell(latticevectors; SiteType=String)
-addsite!(unitcell, "A", FractCoord([0.0, 0.0]))
-addsite!(unitcell, "B", FractCoord([0.0, 0.5]))
-addsite!(unitcell, "C", FractCoord([0.5, 0.5]))
+addsite!(unitcell, "A", FractCoord([0//1, 0//1]))
+addsite!(unitcell, "B", FractCoord([0//1, 1//2]))
+addsite!(unitcell, "C", FractCoord([1//2, 1//2]))
 lattice = make_lattice(unitcell, [6 0; 0 6])
 tsym = FiniteTranslationSymmetry(lattice)
 c = [1//2, 0//1]
@@ -70,8 +70,8 @@ report(p6mm)
 
 a1, a2, a3 = [0.0, 0.5, 0.5], [0.5, 0.0, 0.5], [0.5, 0.5, 0.0]
 unitcell = make_unitcell(hcat(a1, a2, a3); SiteType=String)
-addsite!(unitcell, "A", FractCoord([0.0, 0.0, 0.0]))
-addsite!(unitcell, "B", FractCoord([0.25, 0.25, 0.25]))
+addsite!(unitcell, "A", FractCoord([0//1, 0//1, 0//1]))
+addsite!(unitcell, "B", FractCoord([1//4, 1//4, 1//4]))
 lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 

@@ -199,7 +199,7 @@ function addsite!(uc::UnitCell{S, O}, sitename::S, sitecoord::FractCoord) where 
     end
 
     for site in uc.sites
-        if isapprox(site[2].fraction, sitecoord.fraction)
+        if _isapprox_fraction(site[2].fraction, sitecoord.fraction)
             throw(ArgumentError("site $(site[1]) is already at $(sitecoord.fraction)"))
         end
     end
@@ -464,7 +464,7 @@ function whichunitcell(
 ) where {O}
     fc1 = getsitecoord(uc, name)
     fc2 = carte2fract(uc, cc)
-    if !isapprox(fc1.fraction, fc2.fraction; atol=tol)
+    if !_isapprox_fraction(fc1.fraction, fc2.fraction; atol=tol)
         throw(ArgumentError("$(fc1.fraction) != $(fc2.fraction) [tol=$(tol)]"))
     end
     R = fc2.whole - fc1.whole
@@ -487,7 +487,7 @@ function whichunitcell(
 ) where {O}
     fc1 = getsitecoord(uc, name)
     fc2 = fc
-    if !isapprox(fc1.fraction, fc2.fraction; atol=tol)
+    if !_isapprox_fraction(fc1.fraction, fc2.fraction; atol=tol)
         throw(ArgumentError("$(fc1.fraction) != $(fc2.fraction) [tol=$(tol)]"))
     end
     R = fc2.whole - fc1.whole
@@ -545,8 +545,8 @@ function findsiteindex(
     tol::Real=Base.rtoldefault(Float64)
 )
     i = findfirst(
-        x -> isapprox(x, fc.fraction; atol=tol),
-        [orbfc.fraction for (orbname, orbfc) in unitcell.sites]
+        site -> _isapprox_fraction(site[2].fraction, fc.fraction; atol=tol),
+        unitcell.sites
     )
     if i !== nothing
         (orbname, orbfc) = unitcell.sites[i]

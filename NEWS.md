@@ -1,5 +1,18 @@
 # News
 
+## 0.13.3
+
+* `FractCoord` takes rational coordinates: `FractCoord([1//3, 2//3])` is a
+  `FractCoord{Rational{Int}}`, while `FractCoord([0.5, 0.25])` is a `FractCoord{Float64}` as
+  before. `isexact(fc)` tells which.
+  * Arithmetic of rational coordinates is exact (with integer or rational matrices and
+    vectors), and their comparison uses no tolerance. This includes `addsite!`,
+    `findsiteindex`, `whichunitcell`, and `findsitemap`, so that the embedding of point and
+    space symmetries is exact for a unit cell with rational coordinates.
+  * The sites of the supercell of `make_lattice` are rational if those of the unit cell are.
+  * A unit cell can have both kinds of sites. Lattice vectors and Cartesian coordinates
+    remain floating point numbers.
+
 ## 0.13.2
 
 * Crystalline.jl is a weak dependency. Once it is loaded (`using Crystalline`),

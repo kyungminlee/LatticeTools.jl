@@ -31,6 +31,19 @@ function Base.:(==)(lhs::Lattice{S, O}, rhs::Lattice{S, O}) where {S, O}
 end
 
 
+# Coordinates of a site of the unit cell at `uc`, in units of the lattice vectors of the
+# supercell. Exact if the coordinates of the site are rational.
+function _supercell_sitecoord(unitcell::UnitCell, new_unitcell::UnitCell, hypercube::Hypercube, sitecoord::FractCoord{<:Rational}, uc::AbstractVector{<:Integer})
+    return FractCoord(hypercube.inverse_shape_matrix * (uc + sitecoord.whole + sitecoord.fraction))
+end
+
+function _supercell_sitecoord(unitcell::UnitCell, new_unitcell::UnitCell, hypercube::Hypercube, sitecoord::FractCoord, uc::AbstractVector{<:Integer})
+    cc = fract2carte(unitcell, sitecoord)
+    new_cc = cc + unitcell.latticevectors * uc
+    return carte2fract(new_unitcell, new_cc)
+end
+
+
 """
     makelattice(unitcell, shape)
 
@@ -59,9 +72,7 @@ function makelattice(
     new_unitcell = makeunitcell(new_latticevectors; SiteType=Tuple{S, Vector{Int}}, OrbitalType=Tuple{O, Vector{Int}})
     for uc in unitcell_coordinates
         for (sitename, sitecoord) in unitcell.sites
-            cc = fract2carte(unitcell, sitecoord)
-            new_cc = cc + unitcell.latticevectors * uc
-            new_sitecoord = carte2fract(new_unitcell, new_cc)
+            new_sitecoord = _supercell_sitecoord(unitcell, new_unitcell, hypercube, sitecoord, uc)
             new_sitename = (sitename, uc)
             addsite!(new_unitcell, new_sitename, new_sitecoord)
         end
@@ -109,9 +120,7 @@ function makelattice(
     new_unitcell = makeunitcell(new_latticevectors; SiteType=Tuple{S, Vector{Int}}, OrbitalType=Tuple{O, Vector{Int}})
     for uc in unitcell_coordinates
         for (sitename, sitecoord) in unitcell.sites
-            cc = fract2carte(unitcell, sitecoord)
-            new_cc = cc + unitcell.latticevectors * uc
-            new_sitecoord = carte2fract(new_unitcell, new_cc)
+            new_sitecoord = _supercell_sitecoord(unitcell, new_unitcell, hypercube, sitecoord, uc)
             new_sitename = (sitename, uc)
             addsite!(new_unitcell, new_sitename, new_sitecoord)
         end

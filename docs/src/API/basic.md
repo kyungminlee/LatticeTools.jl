@@ -16,6 +16,8 @@ FractCoord
 FractCoord(::Vector{Int}, ::Vector{Float64})
 FractCoord(::Vector{Float64})
 FractCoord(::Int)
+isexact
+isapprox(::FractCoord, ::FractCoord)
 fract2carte(::AbstractMatrix{<:Real}, ::FractCoord)
 carte2fract(::AbstractMatrix{<:Real}, ::CarteCoord)
 ```

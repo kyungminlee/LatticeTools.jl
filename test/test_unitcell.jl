@@ -194,4 +194,58 @@ using LatticeTools
         @test findsiteindex(uc, FractCoord([0,0], [0.2, 0.2])) == (-1, Int[])
     end
 
+    @testset "rational coordinates" begin
+        # honeycomb lattice, with the sites at the threefold axes
+        uc = makeunitcell([1.0 -0.5; 0.0 sqrt(3)/2]; SiteType=String)
+        addsite!(uc, "A", FractCoord([1//3, 2//3]))
+        addsite!(uc, "B", [0, 0], [2//3, 1//3])
+        @test getsitecoord(uc, "A") isa FractCoord{Rational{Int}}
+        @test getsitecoord(uc, "B") isa FractCoord{Rational{Int}}
+        @test_throws ArgumentError addsite!(uc, "C", FractCoord([1//3, 2//3]))
+        @test_throws ArgumentError addsite!(uc, "C", FractCoord([1/3, 2/3]))
+        @test findsiteindex(uc, FractCoord([4//3, -1//3])) == (1, [1, -1])
+        @test findsiteindex(uc, FractCoord([4/3, -1/3])) == (1, [1, -1])
+        @test findsiteindex(uc, FractCoord([1//2, 1//2])) == (-1, Int[])
+        @test whichunitcell(uc, "B", FractCoord([5//3, 7//3])) == [1, 2]
+        @test_throws ArgumentError whichunitcell(uc, "B", FractCoord([1//3, 7//3]))
+        @test fract2carte(uc, getsitecoord(uc, "A")) ≈ [0.0, 1/sqrt(3)]
+
+        # the threefold and sixfold rotations, and the mirrors
+        @test findsitemap(uc, PointOperation([0 -1; 1 -1])) == [(1, [-1, -1]), (2, [-1, 0])]
+        @test findsitemap(uc, PointOperation([1 -1; 1 0])) == [(2, [-1, 0]), (1, [0, 0])]
+        @test findsitemap(uc, PointOperation([0 1; 1 0])) == [(2, [0, 0]), (1, [0, 0])]
+
+        # a float site can be added to the same unit cell
+        addsite!(uc, "C", FractCoord([0.1, 0.2]))
+        @test getsitecoord(uc, "C") isa FractCoord{Float64}
+        @test getsitecoord(uc, "A") isa FractCoord{Rational{Int}}
+
+        @testset "supercell" begin
+            uc = makeunitcell([1.0 -0.5; 0.0 sqrt(3)/2]; SiteType=String)
+            addsite!(uc, "A", FractCoord([1//3, 2//3]))
+            addsite!(uc, "B", FractCoord([2//3, 1//3]))
+            ucf = makeunitcell([1.0 -0.5; 0.0 sqrt(3)/2]; SiteType=String)
+            addsite!(ucf, "A", FractCoord([1/3, 2/3]))
+            addsite!(ucf, "B", FractCoord([2/3, 1/3]))
+            for shape in ([3 0; 0 3], [2 -1; 1 1], [4 -2; 2 2])
+                lattice = makelattice(uc, shape)
+                latticef = makelattice(ucf, shape)
+                n = numsite(lattice.supercell)
+                @test n == numsite(latticef.supercell)
+                for i in 1:n
+                    fc = getsitecoord(lattice.supercell, i)
+                    @test fc isa FractCoord{Rational{Int}}
+                    @test getsitename(lattice.supercell, i) == getsitename(latticef.supercell, i)
+                    @test isapprox(fc, getsitecoord(latticef.supercell, i); atol=1E-8)
+                    @test fract2carte(lattice.supercell, fc) ≈ fract2carte(latticef.supercell, getsitecoord(latticef.supercell, i))
+                end
+                tsym = FiniteTranslationSymmetry(lattice)
+                psym = project(PointSymmetryDatabase.find("6mm"), [1 0 0; 0 1 0])
+                for sym in (tsym, psym)
+                    @test elements(embed(lattice, sym)) == elements(embed(latticef, sym))
+                end
+            end
+        end
+    end
+
 end

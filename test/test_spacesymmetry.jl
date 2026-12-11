@@ -574,3 +574,31 @@ end
         @test count(==(1), r.weights) == 3  # Γ, K, K'
     end
 end
+
+
+@testset "space symmetry with rational coordinates" begin
+    # Shastry-Sutherland lattice (p4gm), with exact and with floating point coordinates
+    function make(x)
+        h = one(x) / 2
+        unitcell = make_unitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+        addsite!(unitcell, "A", FractCoord([x, x + h]))
+        addsite!(unitcell, "B", FractCoord([1 - x, h - x]))
+        addsite!(unitcell, "C", FractCoord([h - x, x]))
+        addsite!(unitcell, "D", FractCoord([x + h, 1 - x]))
+        return make_lattice(unitcell, [2 0; 0 2])
+    end
+    lattice = make(1//5)
+    latticef = make(0.2)
+    @test all(getsitecoord(lattice.supercell, i) isa FractCoord{Rational{Int}} for i in 1:numsite(lattice.supercell))
+    tsym = FiniteTranslationSymmetry(lattice)
+    ssym = SpaceSymmetry(tsym, [PointOperation([0 -1; 1 0]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])])
+    @test group_order(ssym) == 32
+    @test !issymmorphic(ssym)
+    @test elements(embed(lattice, ssym)) == elements(embed(latticef, ssym))
+    # exact: a tolerance of zero is enough
+    for sop in ssym.representatives
+        @test findsitemap(lattice.unitcell, sop; tol=0.0) == findsitemap(latticef.unitcell, sop)
+    end
+    # mirror without the glide is not a symmetry
+    @test isnothing(findsitemap(lattice.unitcell, SpaceOperation([-1 0; 0 1], [0//1, 0//1])))
+end
