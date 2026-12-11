@@ -24,13 +24,13 @@ function find_space_operations(unitcell, matrices, translations)
     return out
 end
 
-function report(ssym::SpaceSymmetry; complete=true)
+function report(ssym::SpaceSymmetry)
     println("  order of the group: ", group_order(ssym.normal), " translations x ", length(representatives(ssym)), " representatives")
     println("  representatives with a fractional translation: ", count(r -> !iszero(r.translation), representatives(ssym)))
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        irreps = little_irreps(ssym, ik; complete=complete)
+        irreps = little_irreps(ssym, ik)
         dims = irrep_dimension.(irreps)
         names = [irrep_name(ssym, irrep) for irrep in irreps]
         println("  k = (", rpad(join(string.(k), ", ") * ")", 20), " little co-group of order ", rpad(length(little), 3), " irreps ", join(names, " "), " of dimension ", dims, "  (", weight, " in the star)")
@@ -92,16 +92,14 @@ p213 = SpaceSymmetry(tsym, [
 ])
 
 println("P2_13, ", numsites(lattice.supercell), " sites")
-# The irreps are constructed by induction from one-dimensional representations of
-# subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2_13 no irrep is of this kind,
-# and `little_irreps` throws unless `complete=false`.
-report(p213; complete=false)
-try
-    get_irrep_components(p213)
-catch err
-    println("  ", sprint(showerror, err))
-    println()
+# Most irreps are induced from one-dimensional representations of subgroups of the little
+# group. At R = (1/2, 1/2, 1/2) of P2_13 no irrep is of this kind (`ismonomial`): the three
+# two-dimensional irreps are found by decomposing the regular representation.
+report(p213)
+for irrep in little_irreps(p213, findfirst(==([1//2, 1//2, 1//2]), tsym.fractional_momenta))
+    println("  R: dimension ", irrep_dimension(irrep), ", monomial: ", ismonomial(irrep), ", characters ", round.(irrep.characters; digits=3))
 end
+println()
 
 # ## Monkhorst-Pack grids
 

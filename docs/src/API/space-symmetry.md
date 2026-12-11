@@ -19,8 +19,9 @@ Pages = ["Space/spacesymmetry.jl"]
 ## Irreducible Representations
 
 The irreps of the little group at each momentum are constructed by induction from
-one-dimensional representations of subgroups of the little group. Irreps which are not
-of this kind (for example at the R point of P2₁3) are not supported.
+one-dimensional representations of subgroups of the little group. The few irreps which are
+not of this kind (for example at the R point of P2₁3) are found by decomposing the regular
+representation of the little group.
 
 ```@autodocs
 Modules = [LatticeTools]

@@ -21,7 +21,7 @@ function report(ssym::SpaceSymmetry)
     println("  momentum            standard names   (Mulliken names)")
     irreducible = irreducible_momenta(ssym)
     for (k, ik) in zip(irreducible.momenta, irreducible.indices)
-        irreps = little_irreps(ssym, ik; complete=false)
+        irreps = little_irreps(ssym, ik)
         standard = [irrep_name(ssym, irrep; notation=:cdml) for irrep in irreps]
         mulliken = [irrep_name(ssym, irrep) for irrep in irreps]
         println("  ", rpad(join(string.(k), ", "), 20), join(standard, " "), "   (", join(mulliken, " "), ")")

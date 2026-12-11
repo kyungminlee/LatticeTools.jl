@@ -20,7 +20,7 @@ using LinearAlgebra
 
     function names_at(ssym, k)
         ik = findfirst(==(Rational{Int}.(k)), ssym.normal.fractional_momenta)
-        return [irrep_name(ssym, irrep) for irrep in little_irreps(ssym, ik; complete=false)]
+        return [irrep_name(ssym, irrep) for irrep in little_irreps(ssym, ik)]
     end
 
     # the irrep whose name is that of the trivial irrep of the little co-group is the one in

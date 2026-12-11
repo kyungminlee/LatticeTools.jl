@@ -83,14 +83,14 @@ end
 
     cdml_names_at(ssym, k) = [
         irrep_name(ssym, irrep; notation=:cdml)
-        for irrep in little_irreps(ssym, findfirst(==(Rational{Int}.(k)), ssym.normal.fractional_momenta); complete=false)
+        for irrep in little_irreps(ssym, findfirst(==(Rational{Int}.(k)), ssym.normal.fractional_momenta))
     ]
 
     # every irrep gets a label of the tables, different irreps different labels,
     # and the letters of the labels are the same within a momentum
     function test_labels(ssym)
         for ik in eachindex(ssym.normal.fractional_momenta)
-            irreps = little_irreps(ssym, ik; complete=false)
+            irreps = little_irreps(ssym, ik)
             names = [irrep_name(ssym, irrep; notation=:cdml) for irrep in irreps]
             @test allunique(names)
             @test all(name -> isletter(first(name)) && isuppercase(first(name)), names)
@@ -341,6 +341,26 @@ end
             @test_throws ArgumentError space_group_number("P1", 4)
             # the supercell should be compatible with the point operations
             @test_throws ArgumentError SpaceSymmetry(FiniteTranslationSymmetry([2 0; 0 3]), "p4mm")
+        end
+
+        @testset "irreps which are not monomial" begin
+            # the irreps at R which are not induced from a subgroup get their labels as well
+            tsym = FiniteTranslationSymmetry([2 0 0; 0 2 0; 0 0 2])
+            ik = findfirst(==([1//2, 1//2, 1//2]), tsym.fractional_momenta)
+            for (number, labels) in [
+                (198, ["R₁", "R₂", "R₃"]),
+                (205, ["R₁⁺", "R₁⁻", "R₂⁺", "R₂⁻", "R₃⁺", "R₃⁻"]),
+                (212, ["R₁", "R₂", "R₃"]),
+                (213, ["R₁", "R₂", "R₃"]),
+            ]
+                ssym = SpaceSymmetry(tsym, number)
+                irreps = little_irreps(ssym, ik)
+                names = [irrep_name(ssym, irrep; notation=:cdml) for irrep in irreps]
+                @test sort(names) == labels
+                @test count(!ismonomial, irreps) == (number == 205 ? 6 : number == 198 ? 3 : 2)
+                @test sum(abs2, irrep_dimension.(irreps)) == length(irreps[1].little_cogroup)
+                @test all(ismonomial(irrep) for jk in eachindex(tsym.fractional_momenta) if jk != ik for irrep in little_irreps(ssym, jk))
+            end
         end
     end
 end

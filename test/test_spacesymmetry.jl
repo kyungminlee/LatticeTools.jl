@@ -42,7 +42,7 @@ function site_projector(sic, n::Integer)
     for (op, amplitude) in iterator, i in 1:n
         P[op(i), i] += conj(amplitude)
     end
-    return P ./ length(iterator)
+    return P ./ sum(abs2(amplitude) for (_, amplitude) in iterator)
 end
 
 # deterministic sample of pairs of indices
@@ -55,7 +55,7 @@ end
 Check group structure, embedding, and little group irreps of `ssym` on `lattice`.
 Return the dimensions of the irreps for each momentum.
 """
-function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=Vector{Rational{Int}}[])
+function check_space_symmetry(lattice, ssym::SpaceSymmetry)
     tsym = ssym.normal
     n = numsites(lattice.supercell)
     nrep = length(representatives(ssym))
@@ -123,15 +123,10 @@ function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=V
         P = little_cogroup_elements(ssym, ik)
         @test P[1] == 1
         @test P == little_cogroup_elements(symbed, ik)
-        if k in incomplete_momenta
-            @test_throws ErrorException little_irreps(ssym, ik)
-            irreps = little_irreps(ssym, ik; complete=false)
-            @test sum(abs2, irrep_dimension.(irreps); init=0) < length(P)
-        else
-            irreps = little_irreps(ssym, ik)
-            @test sum(abs2, irrep_dimension.(irreps)) == length(P)
-            @test length(little_irreps(symbed, ik)) == length(irreps)
-        end
+        irreps = little_irreps(ssym, ik)
+        @test sum(abs2, irrep_dimension.(irreps)) == length(P)
+        @test length(little_irreps(symbed, ik)) == length(irreps)
+        @test issorted(irrep_dimension.(irreps))
         push!(dims, irrep_dimension.(irreps))
         for (a, x) in enumerate(irreps), (b, y) in enumerate(irreps)
             @test isapprox(dot(x.characters, y.characters), a == b ? length(P) : 0; atol=1E-8)
@@ -140,19 +135,34 @@ function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=V
             @test x.momentum_index == ik
             @test x.little_cogroup == P
             @test x.characters[1] ≈ irrep_dimension(x)
-            @test length(x.subgroup) * irrep_dimension(x) == length(P)
+            if ismonomial(x)
+                @test length(x.subgroup) * irrep_dimension(x) == length(P)
+                @test length(x.cosets) == irrep_dimension(x)
+                @test all(count(!iszero, m) == irrep_dimension(x) for m in x.matrices)
+            else
+                @test isempty(x.subgroup) && isempty(x.phases) && isempty(x.cosets)
+            end
+            # the matrices are a unitary representation of the little group
+            @test length(x.matrices) == length(P)
+            @test x.matrices[1] ≈ I
+            @test all(isapprox(m' * m, I; atol=1E-8) for m in x.matrices)
+            @test isapprox([tr(m) for m in x.matrices], x.characters; atol=1E-8)
+            position = Dict(g => i for (i, g) in enumerate(P))
+            @test all(
+                isapprox(
+                    x.matrices[ia] * x.matrices[ib],
+                    cispi(-2 * Float64(dot(k, ssym.cogroup_shift[a, b]))) * x.matrices[position[ssym.cogroup_table[a, b]]];
+                    atol=1E-8,
+                )
+                for (ia, a) in enumerate(P), (ib, b) in enumerate(P)
+            )
         end
     end
 
-    complete = isempty(incomplete_momenta)
-    components = get_irrep_components(ssym; complete=complete)
-    components_embed = get_irrep_components(symbed; complete=complete)
+    components = get_irrep_components(ssym)
+    components_embed = get_irrep_components(symbed)
     @test length(components) == length(components_embed) == sum(sum, dims)
-    if !complete
-        @test_throws ErrorException get_irrep_components(ssym)
-    end
 
-    # the amplitudes are a one-dimensional representation of a subgroup
     for sic in components[unique([1, (length(components) + 1) ÷ 2, length(components)])]
         iterator = collect(get_irrep_iterator(sic))
         @test group_order(sic) == group_order(ssym)
@@ -161,6 +171,13 @@ function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=V
         @test all(x in ssym for (x, _) in iterator)
         amplitude = Dict(iterator)
         @test length(amplitude) == length(iterator)
+        if !ismonomial(sic.irrep)
+            # all the operations of the little group
+            @test length(iterator) == length(sic.irrep.little_cogroup) * group_order(tsym)
+            @test sum(abs2(a) for (_, a) in iterator) ≈ length(iterator) / irrep_dimension(sic.irrep)
+            continue
+        end
+        # the amplitudes are a one-dimensional representation of a subgroup
         @test all(
             isapprox(amplitude[product(iterator[a][1], iterator[b][1])], iterator[a][2] * iterator[b][2]; atol=1E-8)
             for (a, b) in sample_pairs(length(iterator), 1000)
@@ -180,11 +197,7 @@ function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=V
         for a in eachindex(projectors) for b in 1:(a-1)
     )
     traces = [real(tr(P)) for P in projectors]
-    if complete
-        @test sum(traces) ≈ n
-    else
-        @test sum(traces) < n - 0.5
-    end
+    @test sum(traces) ≈ n
     # components of the same irrep have the same multiplicity
     for (a, x) in enumerate(components), (b, y) in enumerate(components)
         if x.irrep === y.irrep
@@ -360,13 +373,9 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
             end
             @test sort.(reference) == dims
             let n = numsites(lattice.supercell)
-                # multiplicities; the iterator of the symmorphic irrep component is the
-                # matrix element D_ii, whose projector needs the dimension of the irrep
+                # multiplicities
                 t1 = sort([
-                    round(
-                        real(tr(site_projector(sic, n))) * size(first(irrep(sic.rest.symmetry, sic.rest.irrep_index)), 1);
-                        digits=8,
-                    )
+                    round(real(tr(site_projector(sic, n))); digits=8)
                     for sic in get_irrep_components(embed(lattice, symmorphic))
                 ])
                 t2 = sort([round(real(tr(site_projector(sic, n))); digits=8) for sic in get_irrep_components(embed(lattice, ssym))])
@@ -505,12 +514,21 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         ])
         @test length(representatives(ssym)) == 12
         # at R, the three irreps are two-dimensional and none of them is induced from a subgroup
-        dims = check_space_symmetry(lattice, ssym; incomplete_momenta=[[1//2, 1//2, 1//2]])
+        dims = check_space_symmetry(lattice, ssym)
+        let irreps = little_irreps(ssym, findfirst(==([1//2, 1//2, 1//2]), tsym.fractional_momenta))
+            @test !any(ismonomial, irreps)
+            @test [irrep_name(ssym, irrep) for irrep in irreps] == ["#1", "#2", "#3"]
+            # the same irreps in the same order, whichever way they are found
+            @test [x.characters for x in irreps] ≈ [x.characters for x in little_irreps(embed(lattice, ssym), irreps[1].momentum_index)]
+        end
+        @test all(ismonomial(sic.irrep) == (fractional_momentum(sic) != [1//2, 1//2, 1//2]) for sic in get_irrep_components(ssym))
+        @test (@test_deprecated little_irreps(ssym, 1; complete=false)) isa Vector{SpaceIrrep}
+        @test (@test_deprecated get_irrep_components(ssym; complete=true)) isa Vector
         for (k, d) in zip(tsym.fractional_momenta, dims)
             if iszero(k)
                 @test d == [1, 1, 1, 3]
             elseif k == [1//2, 1//2, 1//2]
-                @test isempty(d)
+                @test d == [2, 2, 2]
             elseif count(==(1//2), k) == 1  # X: the two screw axes anticommute
                 @test d == [2]
             else  # M

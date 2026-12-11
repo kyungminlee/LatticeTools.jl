@@ -1,5 +1,20 @@
 # News
 
+## 0.13.8
+
+* `little_irreps` returns all the irreps of the little group at every momentum. The irreps
+  which are not induced from a one-dimensional representation of a subgroup (R of P2₁3,
+  Pa-3, P4₃32 and P4₁32) are found by decomposing the regular representation of the
+  little group numerically, and get their standard labels (`irrep_name` with
+  `notation=:cdml`) like the others.
+  * `SpaceIrrep` has a new field `matrices`: the unitary matrices of the representatives of
+    the little group, for every irrep.
+  * `ismonomial(irrep)` tells whether the irrep is induced from a subgroup. For an irrep
+    which is not, `get_irrep_iterator` returns all the operations of the little group with
+    the diagonal matrix elements as amplitudes, which are of any norm.
+  * The keyword argument `complete` of `little_irreps` and `get_irrep_components` is
+    deprecated and ignored.
+
 ## 0.13.7
 
 * A `SpaceSymmetry` can be constructed from the number of a space group in the International

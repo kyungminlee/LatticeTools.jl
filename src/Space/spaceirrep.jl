@@ -1,5 +1,6 @@
 export SpaceIrrep
 export irrep_dimension
+export ismonomial
 export symmetry_center
 
 
@@ -8,10 +9,17 @@ export symmetry_center
 
 Irreducible representation of the little group of a momentum of a [`SpaceSymmetry`](@ref).
 
-The irrep is stored as an induced representation: a subgroup `H` of the little group
-(containing all the lattice translations) and a one-dimensional representation `χ` of `H`
-with `χ({E|R}) = cis(-2π k⋅R)`. Its dimension is the index of `H` in the little group, and
-its components are labeled by the cosets of `H`.
+The irrep is stored as the matrices of the representatives of the little group. The matrix
+of a representative followed by the lattice translation `R` is that times `cis(-2π k⋅R)`.
+
+Most irreps are monomial ([`ismonomial`](@ref)): induced from a one-dimensional
+representation `χ` of a subgroup `H` of the little group (containing all the lattice
+translations), with `χ({E|R}) = cis(-2π k⋅R)`. The dimension is then the index of `H` in the
+little group, the components are labeled by the cosets of `H`, and every matrix has one
+element of norm one in each row and column. The few irreps which are not monomial (at some
+momenta at the Brillouin zone boundary of nonsymmorphic cubic space groups, e.g. R of
+P2₁3) have matrices in an arbitrary orthonormal basis, and empty `subgroup`, `phases` and
+`cosets`.
 
 # Fields
 * `momentum_index::Int`: index of the momentum `k`
@@ -22,6 +30,8 @@ its components are labeled by the cosets of `H`.
 * `characters::Vector{ComplexF64}`: character of the irrep for the representatives in
   `little_cogroup`. The character of a representative followed by the lattice translation `R`
   is that times `cis(-2π k⋅R)`.
+* `matrices::Vector{Matrix{ComplexF64}}`: unitary matrix of the irrep for the representatives
+  in `little_cogroup`
 """
 struct SpaceIrrep
     momentum_index::Int
@@ -30,12 +40,13 @@ struct SpaceIrrep
     phases::Vector{Rational{Int}}
     cosets::Vector{Int}
     characters::Vector{ComplexF64}
+    matrices::Vector{Matrix{ComplexF64}}
 end
 
 function Base.show(io::IO, irrep::SpaceIrrep)
     print(
         io, "SpaceIrrep(momentum index ", irrep.momentum_index,
-        ", dimension ", length(irrep.cosets),
+        ", dimension ", irrep_dimension(irrep),
         ", little co-group of order ", length(irrep.little_cogroup), ")",
     )
 end
@@ -46,7 +57,16 @@ end
 
 Dimension of the irrep of the little group.
 """
-irrep_dimension(irrep::SpaceIrrep) = length(irrep.cosets)
+irrep_dimension(irrep::SpaceIrrep) = size(first(irrep.matrices), 1)
+
+
+"""
+    ismonomial(irrep::SpaceIrrep)
+
+Whether the irrep is stored as a representation induced from a one-dimensional representation
+of a subgroup. See [`SpaceIrrep`](@ref).
+"""
+ismonomial(irrep::SpaceIrrep) = !isempty(irrep.subgroup)
 
 
 """
@@ -173,29 +193,114 @@ function _linear_characters(sym::SpaceSymmetry, k::AbstractVector{<:Rational}, H
 end
 
 
-"""
-    little_irreps(sym::SpaceSymmetry, momentum_index::Integer; complete::Bool=true)
+# Matrices of the representation of the little group of k induced from the one-dimensional
+# representation of the subgroup H (phases), for the representatives in P.
+function _induced_matrices(
+    sym::SpaceSymmetry,
+    k::AbstractVector{<:Rational},
+    P::AbstractVector{<:Integer},
+    H::AbstractVector{<:Integer},
+    phases::AbstractVector{<:Rational},
+    cosets::AbstractVector{<:Integer},
+)
+    table, shift = sym.cogroup_table, sym.cogroup_shift
+    position = Dict(h => i for (i, h) in enumerate(H))
+    # inverse of the representative x is the translation by -shift[y, x] after the representative y
+    inverses = [first(y for y in P if table[y, x] == 1) for x in cosets]
+    d = length(cosets)
+    matrices = [zeros(ComplexF64, d, d) for _ in P]
+    for (ig, g) in enumerate(P), (j, xj) in enumerate(cosets)
+        c1 = table[g, xj]
+        for (i, (xi, yi)) in enumerate(zip(cosets, inverses))
+            c2 = table[yi, c1]
+            ih = get(position, c2, 0)
+            ih == 0 && continue
+            R = shift[g, xj] + shift[yi, c1] - shift[yi, xi]
+            matrices[ig][i, j] = cispi(2 * Float64(phases[ih] - LinearAlgebra.dot(k, R)))
+        end
+    end
+    return matrices
+end
 
-Return the irreps ([`SpaceIrrep`](@ref)) of the little group of the momentum.
 
-Every irrep is constructed as a representation induced from a one-dimensional representation
-of a subgroup (a monomial representation). This covers every irrep of every symmorphic
-space group, and of nonsymmorphic space groups at most momenta. The exceptions are a few
-momenta at the Brillouin zone boundary of nonsymmorphic cubic space groups. When irreps are
-missing, throws an `ErrorException` if `complete` is true, and returns the ones found
-otherwise.
+# Deterministic pseudo-random Hermitian matrix
+function _pseudo_random_hermitian(n::Integer, seed::Integer)
+    state = UInt64(seed) * 0x9E3779B97F4A7C15 + 0x2545F4914F6CDD1D
+    function next()
+        state = state * 6364136223846793005 + 1442695040888963407
+        return Float64(state >> 11) / Float64(UInt64(1) << 53) - 0.5
+    end
+    A = [complex(next(), next()) for _ in 1:n, _ in 1:n]
+    return (A + A') / 2
+end
+
+
+# Irreps of the little group of k, as matrices of the representatives in P, from the
+# decomposition of the regular representation (twisted by the phases of the lattice
+# translations): L(a) e_b = cis(-2π k⋅shift[a, b]) e_{ab}. An element of its commutant,
+# the average of a Hermitian matrix over the group, has one eigenspace for every irreducible
+# subspace. Return `nothing` if the decomposition fails (accidental degeneracy).
+function _regular_irreps(
+    sym::SpaceSymmetry,
+    k::AbstractVector{<:Rational},
+    P::AbstractVector{<:Integer},
+    seed::Integer;
+    tol::Real=1E-8,
+)
+    table, shift = sym.cogroup_table, sym.cogroup_shift
+    n = length(P)
+    position = Dict(g => i for (i, g) in enumerate(P))
+    L = [zeros(ComplexF64, n, n) for _ in P]
+    for (ia, a) in enumerate(P), (ib, b) in enumerate(P)
+        L[ia][position[table[a, b]], ib] = cispi(-2 * Float64(LinearAlgebra.dot(k, shift[a, b])))
+    end
+    X = _pseudo_random_hermitian(n, seed)
+    Xbar = sum(l * X * l' for l in L) / n
+    eigenvalues, eigenvectors = LinearAlgebra.eigen(LinearAlgebra.Hermitian((Xbar + Xbar') / 2))
+    out = Vector{Matrix{ComplexF64}}[]
+    first_index = 1
+    while first_index <= n
+        last_index = first_index
+        while last_index < n && eigenvalues[last_index + 1] - eigenvalues[last_index] < tol
+            last_index += 1
+        end
+        V = eigenvectors[:, first_index:last_index]
+        matrices = [V' * l * V for l in L]
+        isapprox(sum(abs2(LinearAlgebra.tr(m)) for m in matrices), n; atol=n * tol) || return nothing
+        push!(out, matrices)
+        first_index = last_index + 1
+    end
+    return out
+end
+
+
 """
-function little_irreps(sym::SpaceSymmetry, momentum_index::Integer; complete::Bool=true)
+    little_irreps(sym::SpaceSymmetry, momentum_index::Integer)
+
+Return the irreps ([`SpaceIrrep`](@ref)) of the little group of the momentum, sorted by
+their dimensions.
+
+An irrep is constructed as a representation induced from a one-dimensional representation
+of a subgroup (a monomial representation) whenever possible. This covers every irrep of
+every symmorphic space group, and of nonsymmorphic space groups at most momenta. The
+exceptions are a few momenta at the Brillouin zone boundary of nonsymmorphic cubic space
+groups (e.g. R of P2₁3), whose remaining irreps are found by decomposing the regular
+representation of the little group numerically; see [`ismonomial`](@ref).
+
+The keyword argument `complete` is deprecated and ignored: the list is always complete.
+"""
+function little_irreps(sym::SpaceSymmetry, momentum_index::Integer; complete::Union{Nothing, Bool}=nothing)
+    if !isnothing(complete)
+        Base.depwarn("the keyword argument `complete` is deprecated: the irreps are always complete", :little_irreps)
+    end
     k = sym.normal.fractional_momenta[momentum_index]
     P = little_cogroup_elements(sym, momentum_index)
-    conj_table, conj_shift = sym.conjugation_table, sym.conjugation_shift
     irreps = SpaceIrrep[]
     total = 0
     for H in _all_subgroups(sym.cogroup_table, P)
         total == length(P) && break
         index = div(length(P), length(H))
         total + index^2 > length(P) && continue
-        position = Dict(h => i for (i, h) in enumerate(H))
         cosets = Int[]
         covered = BitSet()
         for x in P
@@ -206,26 +311,38 @@ function little_irreps(sym::SpaceSymmetry, momentum_index::Integer; complete::Bo
             end
         end
         for phases in _linear_characters(sym, k, H)
-            chi = zeros(ComplexF64, length(P))
-            for (ig, g) in enumerate(P), x in cosets
-                c = conj_table[x, g]
-                i = get(position, c, 0)
-                i == 0 && continue
-                chi[ig] += cispi(2 * Float64(phases[i] - LinearAlgebra.dot(k, conj_shift[x, g])))
-            end
+            matrices = _induced_matrices(sym, k, P, H, phases, cosets)
+            chi = ComplexF64[LinearAlgebra.tr(m) for m in matrices]
             isapprox(sum(abs2, chi), length(P); atol=1E-8) || continue
             any(isapprox(chi, r.characters; atol=1E-8) for r in irreps) && continue
-            push!(irreps, SpaceIrrep(momentum_index, P, H, phases, cosets, chi))
+            push!(irreps, SpaceIrrep(momentum_index, P, H, phases, cosets, chi, matrices))
             total += index^2
             total == length(P) && break
         end
     end
-    if complete && total != length(P)
-        throw(ErrorException(
-            "the little group of momentum $k has irreps which are not induced from "*
-            "one-dimensional representations of subgroups; these are not supported "*
-            "(found irreps of dimensions $(irrep_dimension.(irreps)) for the little co-group of order $(length(P)))"
-        ))
+    if total != length(P)
+        # the rest are not monomial
+        found = nothing
+        for seed in 1:16
+            found = _regular_irreps(sym, k, P, seed)
+            isnothing(found) || break
+        end
+        if isnothing(found)
+            throw(ErrorException("failed to decompose the regular representation of the little group of momentum $k"))
+        end
+        rest = SpaceIrrep[]
+        for matrices in found
+            chi = ComplexF64[LinearAlgebra.tr(m) for m in matrices]
+            any(isapprox(chi, r.characters; atol=1E-6) for r in irreps) && continue
+            any(isapprox(chi, r.characters; atol=1E-6) for r in rest) && continue
+            push!(rest, SpaceIrrep(momentum_index, P, Int[], Rational{Int}[], Int[], chi, matrices))
+            total += size(first(matrices), 1)^2
+        end
+        @assert total == length(P)
+        # in an order which does not depend on that of the eigenvalues
+        key(r) = [(round(real(x); digits=6) + 0.0, round(imag(x); digits=6) + 0.0) for x in r.characters]
+        sort!(rest; by=key, rev=true)
+        append!(irreps, rest)
     end
     sort!(irreps; by=irrep_dimension, alg=MergeSort)
     return irreps
@@ -279,18 +396,22 @@ end
 
 
 """
-    get_irrep_components(sym::Union{SpaceSymmetry, SpaceSymmetryEmbedding}; complete=true)
+    get_irrep_components(sym::Union{SpaceSymmetry, SpaceSymmetryEmbedding})
 
 Return all the irrep components of the space symmetry: for every momentum, every irrep of
-its little group, and every component of the irrep. See [`little_irreps`](@ref) for
-`complete`.
+its little group ([`little_irreps`](@ref)), and every component of the irrep.
+
+The keyword argument `complete` is deprecated and ignored.
 """
-function get_irrep_components(sym::Union{SpaceSymmetry, SpaceSymmetryEmbedding}; complete::Bool=true)
+function get_irrep_components(sym::Union{SpaceSymmetry, SpaceSymmetryEmbedding}; complete::Union{Nothing, Bool}=nothing)
+    if !isnothing(complete)
+        Base.depwarn("the keyword argument `complete` is deprecated: the irreps are always complete", :get_irrep_components)
+    end
     ssym = _space_symmetry(sym)
     return [
         SpaceIrrepComponent(sym, irrep, c)
         for ik in 1:group_order(ssym.normal)
-        for irrep in little_irreps(ssym, ik; complete=complete)
+        for irrep in little_irreps(ssym, ik)
         for c in 1:irrep_dimension(irrep)
     ]
 end
@@ -299,20 +420,38 @@ end
 """
     get_irrep_iterator(sic::SpaceIrrepComponent)
 
-Return an iterator of `(operation, amplitude)`. The operations form a subgroup of the space
-symmetry, of which the amplitudes are a one-dimensional representation. The operations are
+Return an iterator of `(operation, amplitude)`, where the amplitude is the diagonal matrix
+element of the irrep, for the component, of the operation. The operations are
 `SpaceOperation`s for a [`SpaceSymmetry`](@ref) and `SitePermutation`s for a
 [`SpaceSymmetryEmbedding`](@ref).
+
+For a monomial irrep ([`ismonomial`](@ref)), only the operations whose amplitude is not zero
+are returned. They form a subgroup of the space symmetry, of which the amplitudes are a
+one-dimensional representation. Otherwise, all the operations of the little group are
+returned, and the amplitudes are of any norm.
 """
 function get_irrep_iterator(sic::SpaceIrrepComponent)
     ssym = _space_symmetry(sic.symmetry)
     irrep = sic.irrep
     k = ssym.normal.fractional_momenta[irrep.momentum_index]
-    x = ssym.representatives[irrep.cosets[sic.irrep_component]]
-    xinv = inv(x)
     canonize = symmetry_canonize(ssym)
     out = _irrep_iterator_output(sic.symmetry)
-    @assert irrep.subgroup[1] == 1 && iszero(ssym.normal.coordinates[1])
+    @assert iszero(ssym.normal.coordinates[1])
+    if !ismonomial(irrep)
+        c = sic.irrep_component
+        @assert irrep.little_cogroup[1] == 1
+        return [
+            (
+                out(canonize(SpaceOperation(ssym.representatives[g].matrix, ssym.representatives[g].translation + R))),
+                m[c, c] * cispi(-2 * Float64(LinearAlgebra.dot(k, R)))
+            )
+            for (g, m) in zip(irrep.little_cogroup, irrep.matrices)
+            for R in ssym.normal.coordinates
+        ]
+    end
+    @assert irrep.subgroup[1] == 1
+    x = ssym.representatives[irrep.cosets[sic.irrep_component]]
+    xinv = inv(x)
     return [
         (
             out(canonize(x * SpaceOperation(ssym.representatives[h].matrix, ssym.representatives[h].translation + R) * xinv)),
@@ -468,8 +607,8 @@ function irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep; notation::Symbol=:mul
         ]
         return mulliken_symbol([rep.matrix for rep in reps], characters)
     end
-    irreps = little_irreps(sym, irrep.momentum_index; complete=false)
-    n = findfirst(r -> isapprox(r.characters, irrep.characters; atol=1E-8), irreps)
+    irreps = little_irreps(sym, irrep.momentum_index)
+    n = findfirst(r -> isapprox(r.characters, irrep.characters; atol=1E-6), irreps)
     isnothing(n) && throw(ArgumentError("irrep is not an irrep of the little group of the space symmetry"))
     return "#$n"
 end
