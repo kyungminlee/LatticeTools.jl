@@ -13,13 +13,13 @@
     return out
 end
 
-function report(ssym::SpaceSymmetry; complete=true)
+function report(ssym::SpaceSymmetry)
     println(&quot;  order of the group: &quot;, group_order(ssym.normal), &quot; translations x &quot;, length(representatives(ssym)), &quot; representatives&quot;)
     println(&quot;  representatives with a fractional translation: &quot;, count(r -&gt; !iszero(r.translation), representatives(ssym)))
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        irreps = little_irreps(ssym, ik; complete=complete)
+        irreps = little_irreps(ssym, ik)
         dims = irrep_dimension.(irreps)
         names = [irrep_name(ssym, irrep) for irrep in irreps]
         println(&quot;  k = (&quot;, rpad(join(string.(k), &quot;, &quot;) * &quot;)&quot;, 20), &quot; little co-group of order &quot;, rpad(length(little), 3), &quot; irreps &quot;, join(names, &quot; &quot;), &quot; of dimension &quot;, dims, &quot;  (&quot;, weight, &quot; in the star)&quot;)
@@ -71,20 +71,20 @@ p213 = SpaceSymmetry(tsym, [
     SpaceOperation([-1 0 0; 0 -1 0; 0 0 1], [1//2, 0//1, 1//2]),        # twofold screw axis
 ])
 
-println(&quot;P2_13, &quot;, numsites(lattice.supercell), &quot; sites&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">P2_13, 32 sites</code></pre><p>The irreps are constructed by induction from one-dimensional representations of subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2<em>13 no irrep is of this kind, and `little</em>irreps<code>throws unless</code>complete=false`.</p><pre><code class="language-julia hljs">report(p213; complete=false)
-try
-    get_irrep_components(p213)
-catch err
-    println(&quot;  &quot;, sprint(showerror, err))
-    println()
-end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">  order of the group: 8 translations x 12 representatives
+println(&quot;P2_13, &quot;, numsites(lattice.supercell), &quot; sites&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">P2_13, 32 sites</code></pre><p>Most irreps are induced from one-dimensional representations of subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2_13 no irrep is of this kind (<code>ismonomial</code>): the three two-dimensional irreps are found by decomposing the regular representation.</p><pre><code class="language-julia hljs">report(p213)
+for irrep in little_irreps(p213, findfirst(==([1//2, 1//2, 1//2]), tsym.fractional_momenta))
+    println(&quot;  R: dimension &quot;, irrep_dimension(irrep), &quot;, monomial: &quot;, ismonomial(irrep), &quot;, characters &quot;, round.(irrep.characters; digits=3))
+end
+println()</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">  order of the group: 8 translations x 12 representatives
   representatives with a fractional translation: 9
   k = (0//1, 0//1, 0//1)    little co-group of order 12  irreps A ¹E ²E T of dimension [1, 1, 1, 3]  (1 in the star)
   k = (1//2, 0//1, 0//1)    little co-group of order 4   irreps #1 of dimension [2]  (3 in the star)
   k = (1//2, 1//2, 0//1)    little co-group of order 4   irreps #1 #2 #3 #4 of dimension [1, 1, 1, 1]  (3 in the star)
-  k = (1//2, 1//2, 1//2)    little co-group of order 12  irreps  of dimension Int64[]  (1 in the star)
+  k = (1//2, 1//2, 1//2)    little co-group of order 12  irreps #1 #2 #3 of dimension [2, 2, 2]  (1 in the star)
 
-  the little group of momentum Rational{Int64}[1//2, 1//2, 1//2] has irreps which are not induced from one-dimensional representations of subgroups; these are not supported (found irreps of dimensions Int64[] for the little co-group of order 12)</code></pre><h2 id="Monkhorst-Pack-grids"><a class="docs-heading-anchor" href="#Monkhorst-Pack-grids">Monkhorst-Pack grids</a><a id="Monkhorst-Pack-grids-1"></a><a class="docs-heading-anchor-permalink" href="#Monkhorst-Pack-grids" title="Permalink"></a></h2><p>momenta in units of the reciprocal lattice vectors of the primitive cell</p><pre><code class="language-julia hljs">for (name, grid) in [
+  R: dimension 2, monomial: false, characters ComplexF64[2.0 - 0.0im, 0.5 + 0.866im, -0.0 - 0.0im, 0.5 - 0.866im, 0.5 + 0.866im, 0.5 + 0.866im, -0.5 + 0.866im, -0.5 + 0.866im, -0.5 + 0.866im, 0.5 + 0.866im, 0.0 - 0.0im, 0.0 + 0.0im]
+  R: dimension 2, monomial: false, characters ComplexF64[2.0 + 0.0im, 0.5 - 0.866im, -0.0 + 0.0im, 0.5 + 0.866im, 0.5 - 0.866im, 0.5 - 0.866im, -0.5 - 0.866im, -0.5 - 0.866im, -0.5 - 0.866im, 0.5 - 0.866im, 0.0 + 0.0im, 0.0 + 0.0im]
+  R: dimension 2, monomial: false, characters ComplexF64[2.0 + 0.0im, -1.0 - 0.0im, -0.0 - 0.0im, -1.0 + 0.0im, -1.0 + 0.0im, -1.0 + 0.0im, 1.0 + 0.0im, 1.0 + 0.0im, 1.0 + 0.0im, -1.0 + 0.0im, 0.0 - 0.0im, 0.0 + 0.0im]</code></pre><h2 id="Monkhorst-Pack-grids"><a class="docs-heading-anchor" href="#Monkhorst-Pack-grids">Monkhorst-Pack grids</a><a id="Monkhorst-Pack-grids-1"></a><a class="docs-heading-anchor-permalink" href="#Monkhorst-Pack-grids" title="Permalink"></a></h2><p>momenta in units of the reciprocal lattice vectors of the primitive cell</p><pre><code class="language-julia hljs">for (name, grid) in [
     (&quot;4x4x4 Monkhorst-Pack&quot;, monkhorst_pack(4, 4, 4)),
     (&quot;4x4x4 Γ-centred     &quot;, monkhorst_pack(4, 4, 4; gamma_centered=true)),
 ]
@@ -98,4 +98,4 @@ end</code></pre><pre class="documenter-example-output"><code class="nohighlight 
   with time reversal: 10 irreducible
 4x4x4 Γ-centred      grid for diamond: 64 points, 8 irreducible
   weights: [1, 8, 4, 6, 24, 12, 3, 6]
-  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../example_space_group_names/">Standard Names of Space Group Irreps »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 21:23">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../example_space_group_names/">Standard Names of Space Group Irreps »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 21:37">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
