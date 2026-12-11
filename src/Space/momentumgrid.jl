@@ -195,6 +195,8 @@ A point operation `M` remains a symmetry in this gauge only if it leaves `κ` in
 `transpose(inv(M)) * κ == κ`. Operations which leave `κ` invariant only up to a momentum of
 the finite lattice (e.g. the inversion with a twist of one half) need to be combined with a
 gauge transformation, and can not be used as a [`SpaceSymmetry`](@ref).
+QuantumHamiltonian builds these combined operations (`twisted_point_operations`,
+`twisted_little_group_elements`, and `twisted_irrep_iterator`).
 
 # Example
 ```jldoctest
