@@ -1,5 +1,9 @@
 # Symmetry Irrep Components
 
+```@docs
+AbstractSymmetryIrrepComponent
+```
+
 ## IrrepComponent
 
 ```@docs
@@ -8,7 +12,7 @@ IrrepComponent
 
 ```@docs
 group_order(::IrrepComponent)
-get_irrep_components(::AbstractSymmetry)
+get_irrep_components(::Union{AbstractSymmetryEmbedding, AbstractSymmetry})
 get_irrep_iterator(::IrrepComponent)
 ```
 

@@ -7,9 +7,9 @@ SitePermutation
 ```
 
 ```@docs
-embed(::Lattice, ::TranslationOperation{Int})
-embed(::Lattice, ::PointOperation{Int})
-embed(::Lattice, ::SpaceOperation{Int, Int})
+embed(::Lattice, ::TranslationOperation{<:Integer})
+embed(::Lattice, ::PointOperation{<:Integer})
+embed(::Lattice, ::SpaceOperation{<:Integer, <:Integer})
 isidentity(::SitePermutation)
 ```
 
@@ -22,28 +22,28 @@ SymmetryEmbedding
 
 ```@docs
 elements(::SymmetryEmbedding)
-element(::SymmetryEmbedding)
+element(::SymmetryEmbedding, ::Vararg{Any})
 symmetry(::SymmetryEmbedding)
 generator_elements(::SymmetryEmbedding)
 ```
 
 ```@docs
-group_order(::SymmetryEmbedding, ::Any)
-group_multiplication_table(::SymmetryEmbedding, ::Any)
-generator_indices(::SymmetryEmbedding, ::Any)
-element_names(::SymmetryEmbedding, ::Any)
-element_name(::SymmetryEmbedding, ::Any)
-character_table(::SymmetryEmbedding, ::Any)
-irreps(::SymmetryEmbedding, ::Any)
-irrep(::SymmetryEmbedding, ::Any)
-irrep_dimension(::SymmetryEmbedding, ::Any)
-num_irreps(::SymmetryEmbedding, ::Any)
-numirreps(::SymmetryEmbedding, ::Any)
-irrepcount(::SymmetryEmbedding, ::Any)
+group_order(::SymmetryEmbedding, ::Vararg{Any})
+group_multiplication_table(::SymmetryEmbedding, ::Vararg{Any})
+generator_indices(::SymmetryEmbedding, ::Vararg{Any})
+element_names(::SymmetryEmbedding, ::Vararg{Any})
+element_name(::SymmetryEmbedding, ::Vararg{Any})
+character_table(::SymmetryEmbedding, ::Vararg{Any})
+irreps(::SymmetryEmbedding, ::Vararg{Any})
+irrep(::SymmetryEmbedding, ::Vararg{Any})
+irrep_dimension(::SymmetryEmbedding, ::Vararg{Any})
+num_irreps(::SymmetryEmbedding, ::Vararg{Any})
+numirreps(::SymmetryEmbedding, ::Vararg{Any})
+irrepcount(::SymmetryEmbedding, ::Vararg{Any})
 ```
 
 ```@docs
-fractional_momentum(::SymmetryEmbedding{FiniteTranslationSymmetry})
+fractional_momentum(::SymmetryEmbedding{FiniteTranslationSymmetry}, ::Vararg{Any})
 iscompatible(::SymmetryEmbedding{FiniteTranslationSymmetry}, ::SymmetryEmbedding{PointSymmetry})
 iscompatible(::SymmetryEmbedding{FiniteTranslationSymmetry}, ::Int, ::SymmetryEmbedding{PointSymmetry})
 little_group_elements(::SymmetryEmbedding{FiniteTranslationSymmetry}, ::SymmetryEmbedding{PointSymmetry})
@@ -58,6 +58,8 @@ symmetry_name(::SymmetryEmbedding)
 ```@docs
 embed(::Lattice, ::FiniteTranslationSymmetry) 
 embed(::Lattice, ::PointSymmetry)
+embed(::Lattice, ::SymmorphicSymmetry)
+SymmorphicSymmetryEmbedding
 translation_symmetry_embedding(::Lattice)
 ```
 
@@ -66,4 +68,3 @@ translation_symmetry_embedding(::Lattice)
 ```@docs
 findsitemap
 ```
-

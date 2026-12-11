@@ -16,8 +16,8 @@ FractCoord
 FractCoord(::Vector{Int}, ::Vector{Float64})
 FractCoord(::Vector{Float64})
 FractCoord(::Int)
-fract2carte(::Matrix{Float64}, ::FractCoord)
-carte2fract(::Matrix{Float64}, ::CarteCoord)
+fract2carte(::AbstractMatrix{<:Real}, ::FractCoord)
+carte2fract(::AbstractMatrix{<:Real}, ::CarteCoord)
 ```
 
 ## UnitCell
@@ -44,6 +44,8 @@ LatticeTools.fract2carte(::UnitCell, ::FractCoord)
 LatticeTools.whichunitcell
 LatticeTools.momentumgrid(::UnitCell, ::Vector{Int})
 LatticeTools.findsiteindex
+LatticeTools.momentumpath(::UnitCell, ::AbstractVector{<:AbstractVector{<:Number}})
+LatticeTools.linpath(::Vararg{AbstractVector})
 ```
 
 ## Hypercube

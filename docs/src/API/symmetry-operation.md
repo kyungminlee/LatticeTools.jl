@@ -10,6 +10,7 @@ domaintype(::AbstractSpaceSymmetryOperation)
 ## IdentityOperation
 ```@docs
 IdentityOperation
+apply_operation(::IdentityOperation{S}, ::AbstractArray{S}) where {S<:Real}
 isidentity(::IdentityOperation)
 istranslation(::IdentityOperation)
 ispoint(::IdentityOperation)
@@ -37,7 +38,7 @@ dimension(::TranslationOperation)
 
 ### Apply
 ```@docs
-apply_operation(::TranslationOperation{Int}, ::Vector{Int})
+apply_operation(::TranslationOperation{S}, ::AbstractArray{S}) where {S<:Real}
 ```
 
 
@@ -61,7 +62,7 @@ dimension(::PointOperation)
 
 ### Apply
 ```@docs
-apply_operation(::PointOperation{Int}, ::Vector{Int})
+apply_operation(::PointOperation{S}, ::AbstractVector{S}) where {S}
 ```
 
 
@@ -86,6 +87,5 @@ dimension(::SpaceOperation)
 
 ### Apply
 ```@docs
-apply_operation(::SpaceOperation{Int}, ::Vector{Int})
+apply_operation(::SpaceOperation{Tp, Tt}, ::AbstractArray{<:Union{Tp, Tt}}) where {Tp, Tt}
 ```
-

@@ -27,7 +27,7 @@ element(::FiniteTranslationSymmetry, ::Any)
 element_names(::FiniteTranslationSymmetry)
 element_name(::FiniteTranslationSymmetry, ::Any)
 group(::FiniteTranslationSymmetry)
-group_order(::FiniteTranslationSymmetry, ::Any)
+group_order(::FiniteTranslationSymmetry, ::Vararg{Any})
 group_multiplication_table(::FiniteTranslationSymmetry)
 generator_indices(::FiniteTranslationSymmetry)
 generator_elements(::FiniteTranslationSymmetry)
@@ -43,18 +43,18 @@ irrep(::FiniteTranslationSymmetry, ::Any)
 num_irreps(::FiniteTranslationSymmetry)
 numirreps(::FiniteTranslationSymmetry)
 irrepcount(::FiniteTranslationSymmetry)
-irrep_dimension(::FiniteTranslationSymmetry, ::Int)
+irrep_dimension(::FiniteTranslationSymmetry, ::Integer)
 ```
 
 ### Functions Specific to Translation Symmetry
 ```@docs
-fractional_momentum(::FiniteTranslationSymmetry)
-isbragg(::Vector{Int}, ::Vector{Int}, ::Vector{Int})
-isbragg(::Vector{Int}, ::Vector{Int}, ::Vector{Vector{Int}})
-isbragg(::Vector{Rational{Int}}, ::Vector{Int})
-isbragg(::Vector{Rational{Int}}, ::Vector{Vector{Int}})
-isbragg(::FiniteTranslationSymmetry, ::Int, ::TranslationOperation{Int})
-isbragg(::FiniteTranslationSymmetry, ::Int, ::Vector{TranslationOperation{Int}})
+fractional_momentum(::FiniteTranslationSymmetry, ::Vararg{Any})
+isbragg(::AbstractVector{<:Integer}, ::AbstractVector{<:Integer}, ::AbstractVector{<:Integer})
+isbragg(::AbstractVector{<:Integer}, ::AbstractVector{<:Integer}, ::AbstractVector{<:AbstractVector{<:Integer}})
+isbragg(::AbstractVector{<:Rational}, ::AbstractVector{<:Integer})
+isbragg(::AbstractVector{<:Rational}, ::AbstractVector{<:AbstractVector{<:Integer}})
+isbragg(::FiniteTranslationSymmetry, ::Integer, ::TranslationOperation{<:Integer})
+isbragg(::FiniteTranslationSymmetry, ::Integer, ::AbstractVector{<:TranslationOperation{<:Integer}})
 ```
 
 ## PointSymmetry
@@ -71,7 +71,7 @@ element(::PointSymmetry, ::Any)
 element_names(::PointSymmetry)
 element_name(::PointSymmetry, ::Any)
 group(::PointSymmetry)
-group_order(::PointSymmetry)
+group_order(::PointSymmetry, ::Vararg{Any})
 group_multiplication_table(::PointSymmetry)
 generator_indices(::PointSymmetry)
 generator_elements(::PointSymmetry)
@@ -83,11 +83,11 @@ symmetry_product(::PointSymmetry)
 ```@docs
 character_table(::PointSymmetry)
 irreps(::PointSymmetry)
-irrep(::PointSymmetry, ::Int)
+irrep(::PointSymmetry, ::Integer)
 num_irreps(::PointSymmetry)
 numirreps(::PointSymmetry)
 irrepcount(::PointSymmetry)
-irrep_dimension(::PointSymmetry, ::Int)
+irrep_dimension(::PointSymmetry, ::Integer)
 ```
 
 ### Projection to Subspace
@@ -119,6 +119,9 @@ LatticeTools.PointSymmetryDatabase.get2d
 LatticeTools.PointSymmetryDatabase.get3d
 LatticeTools.PointSymmetryDatabase.find2d
 LatticeTools.PointSymmetryDatabase.find3d
+LatticeTools.PointSymmetryDatabase.findindex2d(::AbstractVector{<:AbstractString})
+LatticeTools.PointSymmetryDatabase.findindex3d(::AbstractVector{<:AbstractString})
+LatticeTools.read_point_symmetry(::AbstractDict)
 ```
 
 
@@ -139,7 +142,7 @@ SymmorphicSymmetry
 
 
 ```@docs
-symmetry_product(::SymmorphicSymmetry{FiniteTranslationSymmetry,PointSymmetry,SpaceOperation{Int}})
+symmetry_product(::SymmorphicSymmetry{FiniteTranslationSymmetry, PointSymmetry, S}) where {S<:SpaceOperation{<:Integer}}
 ```
 
 ```@docs
@@ -147,10 +150,10 @@ group(::SymmorphicSymmetry)
 group_order(::SymmorphicSymmetry)
 group_multiplication_table(::SymmorphicSymmetry)
 elements(::SymmorphicSymmetry)
-element(::SymmorphicSymmetry, ::Any)
+element(::SymmorphicSymmetry, ::Vararg{Any})
 element_names(::SymmorphicSymmetry)
-element_name(::SymmorphicSymmetry, ::Any)
-fractional_momentum(::SymmorphicSymmetry{FiniteTranslationSymmetry, PointSymmetry, SpaceOperation})
+element_name(::SymmorphicSymmetry, ::Vararg{Any})
+fractional_momentum(::SymmorphicSymmetry{<:FiniteTranslationSymmetry, S2, E}, ::Vararg{Any}) where {S2, E}
 generator_indices(::SymmorphicSymmetry)
 generator_elements(::SymmorphicSymmetry)
 ```
