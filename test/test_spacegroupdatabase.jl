@@ -295,5 +295,52 @@ end
             @test Set(filter(isletter, n) for n in cdml_names_at(ssym, [1//2, 1//2, 0])) == Set(["X"])
             @test Set(filter(isletter, n) for n in cdml_names_at(ssym, [1//2, 0, 0])) == Set(["L"])
         end
+
+        @testset "from number or symbol" begin
+            # every space group is identified as itself
+            @testset "dimension $d" for (d, count) in [(1, 2), (2, 17), (3, 230)]
+                tsym = FiniteTranslationSymmetry(Matrix{Int}(2I, d, d))
+                for number in 1:count
+                    ops = space_group_operations(number, d)
+                    @test ops isa Vector{SpaceOperation{Int, Rational{Int}}}
+                    ssym = SpaceSymmetry(tsym, number)
+                    @test length(representatives(ssym)) == length(ops)
+                    @test Set(representatives(ssym)) == Set(ops)
+                    id = identify_space_group(ssym)
+                    @test id.number == number
+                    @test space_group_number(id.symbol, d) == number
+                    @test SpaceSymmetry(tsym, id.symbol) == ssym
+                    basis = space_group_primitive_basis(number, d)
+                    @test (basis == I) == (lowercase(first(id.symbol)) == 'p')
+                end
+            end
+
+            @test space_group_number("P2₁3", 3) == 198
+            @test space_group_number("P 2_1 3", 3) == 198
+            @test space_group_number("p213", 3) == 198
+            @test space_group_number("P23", 3) == 195
+            @test space_group_number("p4gm", 2) == 12
+            @test space_group_number("Fd-3m", 3) == 227
+            @test space_group_operations("p4gm", 2) == space_group_operations(12, 2)
+            @test space_group_primitive_basis("Fd-3m", 3) == [0 1 1; 1 0 1; 1 1 0] .// 2
+            @test space_group_primitive_basis("c2mm", 2) == space_group_primitive_basis(9, 2)
+            @test abs(det(space_group_primitive_basis(9, 2))) == 1 // 2
+
+            # nonsymmorphic groups keep their fractional translations
+            tsym = FiniteTranslationSymmetry([2 0; 0 2])
+            @test issymmorphic(SpaceSymmetry(tsym, "p4mm"))
+            @test !issymmorphic(SpaceSymmetry(tsym, "p4gm"))
+            @test isnothing(symmetry_center(SpaceSymmetry(tsym, "p4gm")))
+
+            @test_throws ArgumentError space_group_operations(0, 3)
+            @test_throws ArgumentError space_group_operations(231, 3)
+            @test_throws ArgumentError space_group_operations(18, 2)
+            @test_throws ArgumentError space_group_operations(1, 4)
+            @test_throws ArgumentError space_group_primitive_basis(3, 1)
+            @test_throws ArgumentError space_group_number("P4gm", 3)
+            @test_throws ArgumentError space_group_number("P1", 4)
+            # the supercell should be compatible with the point operations
+            @test_throws ArgumentError SpaceSymmetry(FiniteTranslationSymmetry([2 0; 0 3]), "p4mm")
+        end
     end
 end

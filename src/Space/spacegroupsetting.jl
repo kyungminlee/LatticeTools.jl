@@ -1,8 +1,11 @@
 export identify_space_group
+export space_group_number
+export space_group_operations
+export space_group_primitive_basis
 
 
 # Functions provided by the package extension which is loaded together with Crystalline.jl:
-# a named tuple `(identify=..., irrep_name=...)`, or `nothing` when it is not loaded.
+# a named tuple `(identify=..., irrep_name=..., ...)`, or `nothing` when it is not loaded.
 const _SPACE_GROUP_BACKEND = Ref{Any}(nothing)
 
 function _space_group_backend()
@@ -128,3 +131,87 @@ a translation by a fraction of a lattice vector.
 """
 identify_space_group(sym::SpaceSymmetry) = _space_group_backend().identify(sym)
 identify_space_group(sym::SpaceSymmetryEmbedding) = identify_space_group(sym.symmetry)
+
+
+"""
+    space_group_number(symbol::AbstractString, dimension::Integer)
+
+Return the number in the International Tables of the space group with the Hermann-Mauguin
+symbol `symbol`, e.g. 198 for `"P2₁3"` in three dimensions and 12 for `"p4gm"` in two.
+This needs the database of Crystalline.jl, and is available after `using Crystalline`.
+
+The symbols are the short symbols of the standard settings, as `identify_space_group` returns
+them. Spaces, underscores, and the case of the letters are ignored, and a subscript can be
+written as a digit: `"P2₁3"`, `"P 2_1 3"`, and `"P213"` are the same.
+"""
+function space_group_number(symbol::AbstractString, dimension::Integer)
+    return _space_group_backend().number(symbol, dimension)
+end
+
+
+"""
+    space_group_primitive_basis(number::Integer, dimension::Integer)
+    space_group_primitive_basis(symbol::AbstractString, dimension::Integer)
+
+Return the primitive lattice vectors of the standard setting of the space group, as the columns
+of a rational matrix in units of the conventional lattice vectors. It is the identity for
+a primitive (P) lattice.
+This needs the database of Crystalline.jl, and is available after `using Crystalline`.
+"""
+function space_group_primitive_basis(number::Integer, dimension::Integer)
+    return _space_group_backend().primitive_basis(number, dimension)
+end
+
+function space_group_primitive_basis(symbol::AbstractString, dimension::Integer)
+    return space_group_primitive_basis(space_group_number(symbol, dimension), dimension)
+end
+
+
+"""
+    space_group_operations(number::Integer, dimension::Integer)
+    space_group_operations(symbol::AbstractString, dimension::Integer)
+
+Return the operations of the space group with the number `number` of the International Tables
+(or with the Hermann-Mauguin symbol `symbol`), one for each point operation, in its standard
+setting. This needs the database of Crystalline.jl, and is available after `using Crystalline`.
+
+The operations are `SpaceOperation{Int, Rational{Int}}` in units of the *primitive* lattice
+vectors [`space_group_primitive_basis`](@ref) of the standard setting, so that they can be
+used with a `FiniteTranslationSymmetry`. See [`identify_space_group`](@ref) for the standard
+setting.
+"""
+function space_group_operations(number::Integer, dimension::Integer)
+    return _space_group_backend().operations(number, dimension)::Vector{RationalSpaceOperation}
+end
+
+function space_group_operations(symbol::AbstractString, dimension::Integer)
+    return space_group_operations(space_group_number(symbol, dimension), dimension)
+end
+
+
+"""
+    SpaceSymmetry(normal::FiniteTranslationSymmetry, number::Integer)
+    SpaceSymmetry(normal::FiniteTranslationSymmetry, symbol::AbstractString)
+
+Construct the space symmetry of the lattice translations `normal` and the space group with
+the number `number` of the International Tables (or with the Hermann-Mauguin symbol `symbol`),
+in its standard setting. The dimension is that of `normal`.
+This needs the database of Crystalline.jl, and is available after `using Crystalline`.
+
+The lattice vectors of `normal` are the primitive lattice vectors
+[`space_group_primitive_basis`](@ref) of the standard setting. The supercell should be
+compatible with the point operations of the group.
+
+```julia
+using LatticeTools, Crystalline
+tsym = FiniteTranslationSymmetry([2 0 0; 0 2 0; 0 0 2])
+ssym = SpaceSymmetry(tsym, "P2₁3")      # the same as SpaceSymmetry(tsym, 198)
+```
+"""
+function SpaceSymmetry(normal::FiniteTranslationSymmetry, number::Integer)
+    return SpaceSymmetry(normal, space_group_operations(number, dimension(normal)))
+end
+
+function SpaceSymmetry(normal::FiniteTranslationSymmetry, symbol::AbstractString)
+    return SpaceSymmetry(normal, space_group_operations(symbol, dimension(normal)))
+end

@@ -39,6 +39,9 @@ using Crystalline
 
 id = identify_space_group(ssym)                 # (number=12, symbol="p4gm", ...)
 irrep_name(ssym, irrep; notation=:cdml)         # "M₅"
+
+tsym = FiniteTranslationSymmetry([4 0; 0 4])
+ssym = SpaceSymmetry(tsym, "p4gm")              # from the symbol, or from the number 12
 ```
 
 The space group is identified by LatticeTools itself, by a search for the change of the

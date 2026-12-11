@@ -1,5 +1,16 @@
 # News
 
+## 0.13.7
+
+* A `SpaceSymmetry` can be constructed from the number of a space group in the International
+  Tables or from its Hermann-Mauguin symbol: `SpaceSymmetry(tsym, 198)`,
+  `SpaceSymmetry(tsym, "P2₁3")`. Like `identify_space_group`, this uses the database of
+  Crystalline.jl (`using Crystalline`).
+  * `space_group_operations(number_or_symbol, dimension)` returns the operations of the
+    standard setting in units of its primitive lattice vectors,
+    `space_group_primitive_basis(number_or_symbol, dimension)` those lattice vectors, and
+    `space_group_number(symbol, dimension)` the number of a symbol.
+
 ## 0.13.6
 
 * `normal ⋊ rest` and `rest ⋉ normal` for two `SymmetryEmbedding`s construct the

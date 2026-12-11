@@ -287,8 +287,58 @@ function irrep_name(sym::LatticeTools.SpaceSymmetry, irrep::LatticeTools.SpaceIr
 end
 
 
+function _check_number(number::Integer, dim::Integer)
+    dim in 1:3 || throw(ArgumentError("dimension should be 1, 2, or 3"))
+    if !(1 <= number <= Crystalline.MAX_SGNUM[dim])
+        throw(ArgumentError(
+            "space group number should be between 1 and $(Crystalline.MAX_SGNUM[dim]) " *
+            "in $dim dimension$(dim == 1 ? "" : "s")"
+        ))
+    end
+    return
+end
+
+
+function operations(number::Integer, dim::Integer)
+    _check_number(number, dim)
+    group = _standard_group(number, dim)
+    return [
+        LatticeTools.SpaceOperation(m, t) for (m, t) in zip(group.matrices, group.translations)
+    ]
+end
+
+
+function primitive_basis(number::Integer, dim::Integer)
+    _check_number(number, dim)
+    return _rationalize.(Matrix(Crystalline.primitivebasismatrix(Crystalline.centering(number, dim), Val(dim))))
+end
+
+
+const SUBSCRIPTS = Dict(c => '0' + i for (i, c) in zip(0:9, "₀₁₂₃₄₅₆₇₈₉"))
+
+# "P 2_1 3", "P2₁3", and "p213" are the same symbol
+_normalize_symbol(symbol::AbstractString) = lowercase(
+    join(get(SUBSCRIPTS, c, c) for c in symbol if !(isspace(c) || c == '_'))
+)
+
+
+function number(symbol::AbstractString, dim::Integer)
+    dim in 1:3 || throw(ArgumentError("dimension should be 1, 2, or 3"))
+    key = _normalize_symbol(symbol)
+    for n in 1:Crystalline.MAX_SGNUM[dim]
+        _normalize_symbol(Crystalline.iuc(n, dim)) == key && return n
+    end
+    throw(ArgumentError(
+        "\"$symbol\" is not the Hermann-Mauguin symbol of a space group in $dim dimension$(dim == 1 ? "" : "s")"
+    ))
+end
+
+
 function __init__()
-    LatticeTools._SPACE_GROUP_BACKEND[] = (identify=identify, irrep_name=irrep_name)
+    LatticeTools._SPACE_GROUP_BACKEND[] = (
+        identify=identify, irrep_name=irrep_name,
+        operations=operations, primitive_basis=primitive_basis, number=number,
+    )
     return
 end
 
