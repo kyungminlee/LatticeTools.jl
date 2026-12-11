@@ -57,7 +57,7 @@ Base.size(p::SitePermutation, args...; kwargs...) = size(p.permutation, args...;
 Embed the simplest version of integer translation (no mapping between sites etc.)
 """
 function embed(lattice::Lattice, top::TranslationOperation{<:Integer})
-    p = zeros(Int, numsite(lattice.supercell))
+    p = zeros(Int, numsites(lattice.supercell))
     for (site_index1, ((site_name1, uc_coord1), _)) in enumerate(lattice.supercell.sites)
         _, uc_coord2 = lattice.hypercube.wrap( top(uc_coord1) )
         site_index1 = getsiteindex(lattice.supercell, (site_name1, uc_coord1))
@@ -78,7 +78,7 @@ function embed(lattice::Lattice, pop::PointOperation{<:Integer})
     if isnothing(site_map)
         throw(ArgumentError("lattice not compatible with $pop"))
     end
-    p = zeros(Int, numsite(lattice.supercell))
+    p = zeros(Int, numsites(lattice.supercell))
     for (i, (j, dR)) in enumerate(site_map)
         namei = getsitename(lattice.unitcell, i)
         namej = getsitename(lattice.unitcell, j)

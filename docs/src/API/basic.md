@@ -27,14 +27,11 @@ carte2fract(::AbstractMatrix{<:Real}, ::CarteCoord)
 ```@docs
 LatticeTools.UnitCell
 LatticeTools.makeunitcell
-LatticeTools.make_unitcell
 ```
 
 ### Functions
 ```@docs
 LatticeTools.dimension
-LatticeTools.numsite
-LatticeTools.sitecount
 LatticeTools.numsites
 LatticeTools.addsite!
 LatticeTools.hassite
@@ -43,9 +40,7 @@ LatticeTools.getsiteindex
 LatticeTools.getsitecoord
 LatticeTools.getsiteindexcoord
 LatticeTools.getsitename
-LatticeTools.numorbital
 LatticeTools.numorbitals
-LatticeTools.orbitalcount
 LatticeTools.addorbital!
 LatticeTools.hasorbital
 LatticeTools.getorbital
@@ -87,4 +82,17 @@ LatticeTools.makelattice
 
 ```@docs
 LatticeTools.dimension(::Lattice)
+```
+
+## Deprecated
+
+```@docs
+make_unitcell
+make_lattice
+num_irreps
+irrepcount
+numsite
+sitecount
+numorbital
+orbitalcount
 ```

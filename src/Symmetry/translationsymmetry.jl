@@ -4,7 +4,7 @@ export dimension
 export group, # group_order, group_multiplication_table,
        character_table,
        irrep, irreps, irrep_dimension,
-       num_irreps, numirreps, irrepcount,
+       numirreps,
        element, elements,
        element_name, element_names,
        generator_elements, generator_indices,
@@ -401,31 +401,12 @@ Return the `idx`th irreducible representation of the translation symmetry
 irrep(sym::FiniteTranslationSymmetry, idx) = sym.irreps[idx]
 
 """
-    num_irreps(sym::FiniteTranslationSymmetry)
-
-Return the number of irreducible representations of the translation symmetry,
-i.e. number of allowed momentum points.
-Aliases: [`num_irreps`](@ref), [`numirreps`](@ref), [`irrepcount`](@ref)
-"""
-num_irreps(sym::FiniteTranslationSymmetry) = length(sym.irreps)
-
-"""
     numirreps(sym::FiniteTranslationSymmetry)
 
 Return the number of irreducible representations of the translation symmetry,
 i.e. number of allowed momentum points.
-Aliases: [`num_irreps`](@ref), [`numirreps`](@ref), [`irrepcount`](@ref)
 """
 numirreps(sym::FiniteTranslationSymmetry) = length(sym.irreps)
-
-"""
-    irrepcount(sym::FiniteTranslationSymmetry)
-
-Return the number of irreducible representations of the translation symmetry,
-i.e. number of allowed momentum points.
-Aliases: [`num_irreps`](@ref), [`numirreps`](@ref), [`irrepcount`](@ref)
-"""
-irrepcount(sym::FiniteTranslationSymmetry) = length(sym.irreps)
 
 
 """

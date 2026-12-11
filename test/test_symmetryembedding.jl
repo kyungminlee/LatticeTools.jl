@@ -10,7 +10,7 @@ using LinearAlgebra
         addsite!(unitcell, "Ox", FractCoord([0,0], [0.5, 0.0]))
         addsite!(unitcell, "Oy", FractCoord([0,0], [0.0, 0.5]))
         @testset "square" begin
-            lattice = make_lattice(unitcell, [2 0; 0 2])
+            lattice = makelattice(unitcell, [2 0; 0 2])
 
             # |       |                 |       |
             # 6       8                 8       6
@@ -92,12 +92,12 @@ using LinearAlgebra
 
             @test_throws ArgumentError embed(lattice, PointOperation([1 -1; 1 1])) # lattice not invariant under operation
             # lattice too small for faithful psym. Only a warning
-            @test_logs (:warn, r"too small") embed(make_lattice(unitcell, [1 0; 0 1]), psym)
+            @test_logs (:warn, r"too small") embed(makelattice(unitcell, [1 0; 0 1]), psym)
 
-            let lattice_large = make_lattice(unitcell, [4 0; 0 4])
+            let lattice_large = makelattice(unitcell, [4 0; 0 4])
                 tsymbed_large = translation_symmetry_embedding(lattice_large)
                 @test !iscompatible(tsymbed_large, psymbed)
-                for irrep_index in 1:num_irreps(tsymbed_large)
+                for irrep_index in 1:numirreps(tsymbed_large)
                     @test !iscompatible(tsymbed_large, irrep_index, psymbed)
                 end
                 @test_throws ArgumentError little_group_elements(tsymbed_large, psymbed)
@@ -108,7 +108,7 @@ using LinearAlgebra
         end
 
         @testset "rectangular" begin
-            lattice = make_lattice(unitcell, [3 0; 0 2])
+            lattice = makelattice(unitcell, [3 0; 0 2])
             # tsym = FiniteTranslationSymmetry(lattice)
             # tsymbed = embed(lattice, tsym)
             psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])

@@ -19,7 +19,7 @@ function findsitemap(
     unitcell::UnitCell,
     tsym_op::TranslationOperation{<:Integer},
 )::Vector{Tuple{Int, Vector{Int}}}
-    norb = numsite(unitcell)
+    norb = numsites(unitcell)
     dim = dimension(unitcell)
     return [(i, zeros(Int, dim)) for i in 1:norb]
 end
@@ -48,7 +48,7 @@ function findsitemap(
     unitcell::UnitCell,
     psym_op::PointOperation{<:Integer},
 )::Union{Nothing, Vector{Tuple{Int, Vector{Int}}}}
-    norb = numsite(unitcell)
+    norb = numsites(unitcell)
     map = Tuple{Int, Vector{Int}}[]
     for (orbname, orbfc) in unitcell.sites
         j, Rj = findsiteindex(unitcell, psym_op.matrix * orbfc)

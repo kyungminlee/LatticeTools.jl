@@ -96,7 +96,7 @@ println("point symmetry (Hermann Mauguin): $(psym.hermann_mauguin)")
 println("translation symmetry compatible with point symmetry? ", iscompatible(tsym, psym))
 
 println("irreducible representations:")
-for tsym_irrep_index in 1:num_irreps(tsym)
+for tsym_irrep_index in 1:numirreps(tsym)
     kf = tsym.fractional_momenta[tsym_irrep_index]
     kc = lattice.unitcell.reducedreciprocallatticevectors * kf
     psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
@@ -129,7 +129,7 @@ let
     generatornames = String[]
     kpointnames = String[]
 
-    for tsym_irrep_index in 1:num_irreps(tsym)
+    for tsym_irrep_index in 1:numirreps(tsym)
         psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
         kf = tsym.fractional_momenta[tsym_irrep_index]
         kc = lattice.unitcell.reducedreciprocallatticevectors * kf
@@ -208,7 +208,7 @@ println("point symmetry (Hermann Mauguin): $(psym.hermann_mauguin)")
 println("translation symmetry compatible with point symmetry? ", iscompatible(tsym, psym))
 
 println("irreducible representations:")
-for tsym_irrep_index in 1:num_irreps(tsym)
+for tsym_irrep_index in 1:numirreps(tsym)
     kf = tsym.fractional_momenta[tsym_irrep_index]
     kc = lattice.unitcell.reducedreciprocallatticevectors * kf
     psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
@@ -242,7 +242,7 @@ let
     generatornames = String[]
     kpointnames = String[]
 
-    for tsym_irrep_index in 1:num_irreps(tsym)
+    for tsym_irrep_index in 1:numirreps(tsym)
         psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
         kf = tsym.fractional_momenta[tsym_irrep_index]
         kc = lattice.unitcell.reducedreciprocallatticevectors * kf
@@ -321,7 +321,7 @@ println("point symmetry (Hermann Mauguin): $(psym.hermann_mauguin)")
 println("translation symmetry compatible with point symmetry? ", iscompatible(tsym, psym))
 
 println("irreducible representations:")
-for tsym_irrep_index in 1:num_irreps(tsym)
+for tsym_irrep_index in 1:numirreps(tsym)
     kf = tsym.fractional_momenta[tsym_irrep_index]
     kc = lattice.unitcell.reducedreciprocallatticevectors * kf
     psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
@@ -355,7 +355,7 @@ let
     generatornames = String[]
     kpointnames = String[]
 
-    for tsym_irrep_index in 1:num_irreps(tsym)
+    for tsym_irrep_index in 1:numirreps(tsym)
         psym_little = little_symmetry(tsym, tsym_irrep_index, psym)
         kf = tsym.fractional_momenta[tsym_irrep_index]
         kc = lattice.unitcell.reducedreciprocallatticevectors * kf

@@ -9,7 +9,7 @@ using LatticeTools
 unitcell = makeunitcell(reshape([1.0], 1, 1); SiteType=String)
 addsite!(unitcell, "A", FractCoord([0.0]))
 addsite!(unitcell, "B", FractCoord([0.25]))
-lattice = make_lattice(unitcell, reshape([6], 1, 1))      # six unit cells, periodic
+lattice = makelattice(unitcell, reshape([6], 1, 1))      # six unit cells, periodic
 
 tsym = FiniteTranslationSymmetry(lattice)
 inversion = SpaceOperation(reshape([-1], 1, 1), [1//4])   # Seitz form {M|t}: x -> M x + t

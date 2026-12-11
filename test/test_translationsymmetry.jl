@@ -34,7 +34,7 @@ using YAML
             @test character_table(tsym) ≈ [1 1 1; 1 ω^2 ω; 1 ω ω^2]
         end
         @test length(irreps(tsym)) == 3
-        @test num_irreps(tsym) == 3
+        @test numirreps(tsym) == 3
         @test irrep(tsym, 1) == irreps(tsym)[1]
         @test irrep(tsym, 2) == irreps(tsym)[2]
         @test irrep(tsym, 3) == irreps(tsym)[3]
@@ -137,7 +137,7 @@ using YAML
             @test tsym.conjugacy_classes == [[i] for (i, x) in enumerate(tsym.element_names)]
             @test size(character_table(tsym)) == (9, 9)
             @test length(irreps(tsym)) == 9
-            @test num_irreps(tsym) == 9
+            @test numirreps(tsym) == 9
             for i in 1:9
                 @test irreps(tsym)[i] == irrep(tsym, i)
                 @test irrep_dimension(tsym, i) == 1
@@ -179,11 +179,11 @@ using YAML
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "Ox", FractCoord([0,0], [0.5, 0.0]))
         addsite!(unitcell, "Oy", FractCoord([0,0], [0.0, 0.5]))
-        lattice = make_lattice(unitcell, [4 0; 0 4])
+        lattice = makelattice(unitcell, [4 0; 0 4])
         tsym = FiniteTranslationSymmetry(lattice)
 
         let
-            lattice_failure = make_lattice(unitcell, [4 0; 0 3])
+            lattice_failure = makelattice(unitcell, [4 0; 0 3])
             #@test_throws ArgumentError get_site_permutations(lattice_failure, tsym)
             @test_throws ArgumentError embed(lattice_failure, tsym)
         end
@@ -279,7 +279,7 @@ using YAML
 
         # TODO more tests for isbragg
 
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             k_ortho = tsym.orthogonal_coordinates[irrep_index] .// tsym.orthogonal_shape
             for (t, t_ortho) in zip(elements(tsym), tsym.orthogonal_coordinates)
@@ -380,7 +380,7 @@ end
         tsym = FiniteTranslationSymmetry(shape)
         n = abs(round(Int, LinearAlgebra.det(shape)))
         @test group_order(tsym) == n
-        @test num_irreps(tsym) == n
+        @test numirreps(tsym) == n
         @test prod(tsym.orthogonal_shape) == n
         @test allunique(tsym.fractional_momenta)
         # characters: χ_k(t) = exp(-2πi k·t), and they are orthogonal
@@ -398,7 +398,7 @@ end
     # translation and point symmetry together on a cubic lattice
     unitcell = makeunitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
     addsite!(unitcell, "A", FractCoord([0, 0, 0], [0.0, 0.0, 0.0]))
-    lattice = make_lattice(unitcell, [0 2 2; 2 0 2; 2 2 0])
+    lattice = makelattice(unitcell, [0 2 2; 2 0 2; 2 2 0])
     tsym = FiniteTranslationSymmetry(lattice)
     psym = PointSymmetryDatabase.find("m-3m")
     tsymbed = embed(lattice, tsym)
@@ -407,10 +407,10 @@ end
     @test group_order(ssymbed) == 16 * 48
     # dimensions of the irreps of the space group: Σ d² = |G|
     total = 0
-    for tsym_irrep in 1:num_irreps(tsym)
+    for tsym_irrep in 1:numirreps(tsym)
         psym_little = little_symmetry(tsym, tsym_irrep, psym)
         star = div(group_order(psym), group_order(psym_little))
-        for psym_irrep in 1:num_irreps(psym_little)
+        for psym_irrep in 1:numirreps(psym_little)
             d = irrep_dimension(psym_little, psym_irrep)
             total += d^2 * star
         end

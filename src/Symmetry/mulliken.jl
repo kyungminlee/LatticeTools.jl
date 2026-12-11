@@ -281,4 +281,4 @@ end
 Return the Mulliken symbols of all the irreps of the point symmetry.
 See [`mulliken_symbol`](@ref).
 """
-irrep_names(psym::PointSymmetry) = [irrep_name(psym, i) for i in 1:num_irreps(psym)]
+irrep_names(psym::PointSymmetry) = [irrep_name(psym, i) for i in 1:numirreps(psym)]

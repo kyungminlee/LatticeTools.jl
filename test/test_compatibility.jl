@@ -50,13 +50,13 @@ using LatticeTools
     @testset "translation-irrep-point-operation" begin
         # shape matching, momentum check
         tsym = FiniteTranslationSymmetry([3 0; 0 3])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test  iscompatible(tsym, irrep_index, PointOperation([0 1; 1  0])) == (k[1] == k[2])
             @test  iscompatible(tsym, irrep_index, PointOperation([1 0; 0 -1])) == (k[2] == 0 || k[2] == 1//2)
         end
         tsym = FiniteTranslationSymmetry([3 3; 0 3])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test  iscompatible(tsym, irrep_index, PointOperation([0 1; 1  0])) == (k[1] == k[2])
             @test  iscompatible(tsym, irrep_index, PointOperation([1 0; 0 -1])) == (k[2] == 0 || k[2] == 1//2)
@@ -64,7 +64,7 @@ using LatticeTools
 
         # shape mismatch
         tsym = FiniteTranslationSymmetry([3 0; 0 2])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test !iscompatible(tsym, irrep_index, PointOperation([0 1; 1 0])) # not compatible with tsym
             @test  iscompatible(tsym, irrep_index, PointOperation([1 0; 0 -1])) == (k[2] == 0 || k[2] == 1//2)
@@ -79,7 +79,7 @@ using LatticeTools
     @testset "translation-irrep-point-symmetry" begin
         tsym = FiniteTranslationSymmetry([3 0; 0 3])
         psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test iscompatible(tsym, irrep_index, psym) == (k in [[0//1, 0//1], [1//2, 1//2]])
             # 4mm only at Gamma and M points
@@ -87,7 +87,7 @@ using LatticeTools
 
         tsym = FiniteTranslationSymmetry([4 0; 0 4])
         psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test iscompatible(tsym, irrep_index, psym) == (k in [[0//1, 0//1], [1//2, 1//2]])
             # 4mm only at Gamma and M points
@@ -95,7 +95,7 @@ using LatticeTools
 
         tsym = FiniteTranslationSymmetry([4 4; 0 4])
         psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test iscompatible(tsym, irrep_index, psym) == (k in [[0//1, 0//1], [1//2, 1//2]])
             # 4mm only at Gamma and M points
@@ -104,7 +104,7 @@ using LatticeTools
         # shape mismatch
         tsym = FiniteTranslationSymmetry([4 2; 0 4])
         psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
-        for irrep_index in 1:num_irreps(tsym)
+        for irrep_index in 1:numirreps(tsym)
             k = tsym.fractional_momenta[irrep_index]
             @test !iscompatible(tsym, irrep_index, psym)
             # 4mm already not compatible with lattice shape
@@ -115,7 +115,7 @@ using LatticeTools
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "X", FractCoord([0, 0], [0.5, 0.0]))
 
-        lattice = make_lattice(unitcell, [2 0; 0 2])
+        lattice = makelattice(unitcell, [2 0; 0 2])
         @test_throws DimensionMismatch iscompatible(lattice, TranslationOperation([1,2,3]))
         for i in -5:5, j in -5:5
             @test iscompatible(lattice, TranslationOperation([i, j]))

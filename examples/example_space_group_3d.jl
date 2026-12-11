@@ -45,7 +45,7 @@ A = [0 1 1; 1 0 1; 1 1 0] .// 2
 unitcell = makeunitcell(Float64.(A); SiteType=String)
 addsite!(unitcell, "C1", FractCoord([0.0, 0.0, 0.0]))
 addsite!(unitcell, "C2", FractCoord([0.25, 0.25, 0.25]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 
 # the 48 operations of m-3m in the primitive basis; 24 of them need the translation
@@ -55,7 +55,7 @@ matrices = [Matrix{Int}(inv(A) * g.matrix * A) for g in elements(m3m)]
 operations = find_space_operations(unitcell, matrices, ([0, 0, 0], [1//4, 1//4, 1//4]))
 diamond = SpaceSymmetry(tsym, operations)
 
-println("diamond, Fd-3m, ", numsite(lattice.supercell), " sites")
+println("diamond, Fd-3m, ", numsites(lattice.supercell), " sites")
 report(diamond)
 # The momenta of this cluster are Γ, the four L points and the three X points.
 # At X, all the irreps are two-dimensional.
@@ -65,14 +65,14 @@ report(diamond)
 unitcell = makeunitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
 addsite!(unitcell, "A", FractCoord([1/3, 2/3, 1/4]))
 addsite!(unitcell, "B", FractCoord([2/3, 1/3, 3/4]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 
 sixmmm = PointSymmetryDatabase.find3d("6/mmm")            # in the hexagonal basis
 operations = find_space_operations(unitcell, [g.matrix for g in elements(sixmmm)], ([0, 0, 0], [0, 0, 1//2]))
 hcp = SpaceSymmetry(tsym, operations)
 
-println("hexagonal close-packed, P6_3/mmc, ", numsite(lattice.supercell), " sites")
+println("hexagonal close-packed, P6_3/mmc, ", numsites(lattice.supercell), " sites")
 report(hcp)
 # At A = (0, 0, 1/2) the irreps have dimensions 2, 2 and 4.
 
@@ -84,14 +84,14 @@ addsite!(unitcell, "S1", FractCoord([x, x, x]))
 addsite!(unitcell, "S2", FractCoord([0.5 - x, 1 - x, x + 0.5]))
 addsite!(unitcell, "S3", FractCoord([1 - x, x + 0.5, 0.5 - x]))
 addsite!(unitcell, "S4", FractCoord([x + 0.5, 0.5 - x, 1 - x]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 p213 = SpaceSymmetry(tsym, [
     PointOperation([0 0 1; 1 0 0; 0 1 0]),                              # threefold axis along [111]
     SpaceOperation([-1 0 0; 0 -1 0; 0 0 1], [1//2, 0//1, 1//2]),        # twofold screw axis
 ])
 
-println("P2_13, ", numsite(lattice.supercell), " sites")
+println("P2_13, ", numsites(lattice.supercell), " sites")
 # The irreps are constructed by induction from one-dimensional representations of
 # subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2_13 no irrep is of this kind,
 # and `little_irreps` throws unless `complete=false`.

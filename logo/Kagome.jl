@@ -35,7 +35,7 @@ function make_kagome_lattice(size_matrix ::AbstractMatrix{<:Integer}; compute_sy
     addsite!(unitcell, "B", carte2fract(unitcell, [0.25, 0.25*sqrt(3.0)]))
     addsite!(unitcell, "C", carte2fract(unitcell, [0.5+0.25, 0.25*sqrt(3.0)]))
 
-    lattice = make_lattice(unitcell, size_matrix)
+    lattice = makelattice(unitcell, size_matrix)
     hypercube = lattice.hypercube
     supercell = lattice.supercell
     tsym = FiniteTranslationSymmetry(lattice)
@@ -159,7 +159,7 @@ function make_kagome_obc(sites::AbstractVector{<:Tuple})
     for (siteindex, ((sitetype, siteuc), sitecoord)) in enumerate(big_kagome.lattice.supercell.sites)
         if (sitetype, siteuc + [min_R1, min_R2]) in site_set
             addsite!(new_kagome_supercell, (sitetype, siteuc + [min_R1, min_R2]), sitecoord)
-            site_folding[siteindex] = numsite(new_kagome_supercell)
+            site_folding[siteindex] = numsites(new_kagome_supercell)
         end
     end
 

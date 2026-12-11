@@ -40,9 +40,7 @@ character_table(::SymmetryEmbedding, ::Vararg{Any})
 irreps(::SymmetryEmbedding, ::Vararg{Any})
 irrep(::SymmetryEmbedding, ::Vararg{Any})
 irrep_dimension(::SymmetryEmbedding, ::Vararg{Any})
-num_irreps(::SymmetryEmbedding, ::Vararg{Any})
 numirreps(::SymmetryEmbedding, ::Vararg{Any})
-irrepcount(::SymmetryEmbedding, ::Vararg{Any})
 ```
 
 ```@docs

@@ -8,7 +8,7 @@ using GroupTools: group_isomorphism, ishomomorphic
     addsite!(unitcell, "Ox", FractCoord([0,0], [0.5, 0.0]))
     addsite!(unitcell, "Oy", FractCoord([0,0], [0.0, 0.5]))
 
-    lattice = make_lattice(unitcell, [4 0; 0 4])
+    lattice = makelattice(unitcell, [4 0; 0 4])
     tsym = FiniteTranslationSymmetry(lattice)
     psym = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])
 
@@ -21,7 +21,7 @@ using GroupTools: group_isomorphism, ishomomorphic
         @test IrrepComponent(tsym, 1, 1) == IrrepComponent(tsym, 1, 1)
         @test IrrepComponent(tsym, 1, 1) != IrrepComponent(tsym, 2, 1)
 
-        for tsym_irrep in 1:num_irreps(tsym)
+        for tsym_irrep in 1:numirreps(tsym)
             tsic = IrrepComponent(tsym, tsym_irrep)
             tsicbed = IrrepComponent(tsymbed, tsym_irrep)
 

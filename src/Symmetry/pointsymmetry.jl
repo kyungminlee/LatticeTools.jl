@@ -5,7 +5,7 @@ export group_order,
        element_name, element_names,
        group_multiplication_table,
        character_table,
-       irrep, irreps, num_irreps, irrep_dimension,
+       irrep, irreps, numirreps, irrep_dimension,
        generator_elements, generator_indices,
        symmetry_product
 
@@ -394,31 +394,11 @@ Return the `idx`th irreducible representation of the point symmetry.
 irrep(sym::PointSymmetry, idx::Integer) = sym.irreps[idx]
 
 """
-    num_irreps(sym::PointSymmetry)
-
-Return the number of irreducible representations of the point symmetry.
-Aliases: [`num_irreps(::PointSymmetry)`](@ref),
-[`numirreps(::PointSymmetry)`](@ref), [`irrepcount(::PointSymmetry)`](@ref)
-"""
-num_irreps(sym::PointSymmetry) = length(sym.irreps)
-
-"""
     numirreps(sym::PointSymmetry)
 
 Return the number of irreducible representations of the point symmetry.
-Aliases: [`num_irreps(::PointSymmetry)`](@ref),
-[`numirreps(::PointSymmetry)`](@ref), [`irrepcount(::PointSymmetry)`](@ref)
 """
 numirreps(sym::PointSymmetry) = length(sym.irreps)
-
-"""
-    irrepcount(sym::PointSymmetry)
-
-Return the number of irreducible representations of the point symmetry.
-Aliases: [`num_irreps(::PointSymmetry)`](@ref),
-[`numirreps(::PointSymmetry)`](@ref), [`irrepcount(::PointSymmetry)`](@ref)
-"""
-irrepcount(sym::PointSymmetry) = length(sym.irreps)
 
 
 """

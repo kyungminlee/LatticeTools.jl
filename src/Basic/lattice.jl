@@ -1,4 +1,4 @@
-export make_lattice, makelattice
+export makelattice
 export Lattice
 export dimension
 
@@ -24,8 +24,8 @@ end
 
 function Base.show(io::IO, lattice::Lattice)
     print(
-        io, "Lattice(", numsite(lattice.unitcell), " sites/cell, shape ",
-        lattice.hypercube.shape_matrix, ", ", numsite(lattice.supercell), " sites)",
+        io, "Lattice(", numsites(lattice.unitcell), " sites/cell, shape ",
+        lattice.hypercube.shape_matrix, ", ", numsites(lattice.supercell), " sites)",
     )
 end
 
@@ -154,8 +154,6 @@ function makelattice(unitcell::UnitCell, scale::Integer)
     return makelattice(unitcell, hcat(scale), hcat(1))
 end
 
-
-const make_lattice = makelattice
 
 
 """

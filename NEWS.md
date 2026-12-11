@@ -1,5 +1,12 @@
 # News
 
+## 0.13.5
+
+* One name per function. `makeunitcell`, `makelattice`, `numirreps`, `numsites`, and
+  `numorbitals` are the names to use. The aliases `make_unitcell`, `make_lattice`,
+  `num_irreps`, `irrepcount`, `numsite`, `sitecount`, `numorbital`, and `orbitalcount` are
+  deprecated and warn when called.
+
 ## 0.13.3
 
 * `FractCoord` takes rational coordinates: `FractCoord([1//3, 2//3])` is a

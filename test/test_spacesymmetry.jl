@@ -57,7 +57,7 @@ Return the dimensions of the irreps for each momentum.
 """
 function check_space_symmetry(lattice, ssym::SpaceSymmetry; incomplete_momenta=Vector{Rational{Int}}[])
     tsym = ssym.normal
-    n = numsite(lattice.supercell)
+    n = numsites(lattice.supercell)
     nrep = length(representatives(ssym))
     product = symmetry_product(ssym)
     elems = elements(ssym)
@@ -256,10 +256,10 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
 
         # lattice which does not have the symmetry
         unitcell = make_sites([1.0 0.0; 0.0 1.0], [[0.1, 0.2], [0.6, 0.8]])
-        @test !iscompatible(make_lattice(unitcell, [4 0; 0 2]), ssym)  # no twofold rotation
-        @test !iscompatible(make_lattice(unitcell, [2 0; 0 2]), ssym)  # different supercell
-        @test_throws ArgumentError embed(make_lattice(unitcell, [4 0; 0 2]), ssym)
-        @test_throws ArgumentError embed(make_lattice(unitcell, [4 0; 0 2]), c2 * convert(SpaceOperation{Int, Rational{Int}}, glide))
+        @test !iscompatible(makelattice(unitcell, [4 0; 0 2]), ssym)  # no twofold rotation
+        @test !iscompatible(makelattice(unitcell, [2 0; 0 2]), ssym)  # different supercell
+        @test_throws ArgumentError embed(makelattice(unitcell, [4 0; 0 2]), ssym)
+        @test_throws ArgumentError embed(makelattice(unitcell, [4 0; 0 2]), c2 * convert(SpaceOperation{Int, Rational{Int}}, glide))
         @test isnothing(findsitemap(unitcell, c2 * convert(SpaceOperation{Int, Rational{Int}}, glide)))
         @test findsitemap(unitcell, glide) == [(2, [0, -1]), (1, [1, -1])]
     end
@@ -267,7 +267,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
     @testset "1D chain, inversion about a bond" begin
         # sites at 0 and 1/4; inversion centre at 1/8
         unitcell = make_sites(reshape([1.0], 1, 1), [[0.0], [0.25]])
-        lattice = make_lattice(unitcell, reshape([6], 1, 1))
+        lattice = makelattice(unitcell, reshape([6], 1, 1))
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, [operation_about(reshape([-1], 1, 1), [1//8])])
         @test !issymmorphic(ssym)
@@ -280,7 +280,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
     @testset "2D p2mg" begin
         # general position of p2mg: (x,y), (-x,-y), (-x+1/2,y), (x+1/2,-y)
         unitcell = make_sites([1.0 0.0; 0.0 1.3], [[0.1, 0.2], [0.9, 0.8], [0.4, 0.2], [0.6, 0.8]])
-        lattice = make_lattice(unitcell, [4 0; 0 2])
+        lattice = makelattice(unitcell, [4 0; 0 2])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, [SpaceOperation([1 0; 0 -1], [1//2, 0//1]), PointOperation([-1 0; 0 -1])])
         dims = check_space_symmetry(lattice, ssym)
@@ -298,7 +298,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
     @testset "2D p2gg" begin
         # general position of p2gg: (x,y), (-x,-y), (-x+1/2,y+1/2), (x+1/2,-y+1/2)
         unitcell = make_sites([1.0 0.0; 0.0 1.3], [[0.1, 0.2], [0.9, 0.8], [0.4, 0.7], [0.6, 0.3]])
-        lattice = make_lattice(unitcell, [2 0; 0 4])
+        lattice = makelattice(unitcell, [2 0; 0 4])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, [SpaceOperation([-1 0; 0 1], [1//2, 1//2]), PointOperation([-1 0; 0 -1])])
         dims = check_space_symmetry(lattice, ssym)
@@ -318,7 +318,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         x = 0.2
         unitcell = make_sites([1.0 0.0; 0.0 1.0], [[x, x + 0.5], [1 - x, 0.5 - x], [0.5 - x, x], [x + 0.5, 1 - x]])
         for shape in ([2 0; 0 2], [2 -2; 2 2], [4 0; 0 4])
-            lattice = make_lattice(unitcell, shape)
+            lattice = makelattice(unitcell, shape)
             tsym = FiniteTranslationSymmetry(lattice)
             ssym = SpaceSymmetry(tsym, [PointOperation([0 -1; 1 0]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])])
             @test length(representatives(ssym)) == 8
@@ -342,7 +342,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         # origin at a site; sixfold axis at [1/2, 0]
         unitcell_shifted = make_sites(KAGOME_VECTORS, [[0.0, 0.0], [0.0, 0.5], [0.5, 0.5]])
         for shape in ([2 0; 0 2], [3 0; 0 3], [4 -2; 2 2], [4 0; 0 4])
-            lattice = make_lattice(unitcell, shape)
+            lattice = makelattice(unitcell, shape)
             tsym = FiniteTranslationSymmetry(lattice)
             ssym = SpaceSymmetry(tsym, psym)
             @test issymmorphic(ssym)
@@ -359,7 +359,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
                 push!(reference[sic.normal.irrep_index], size(first(irrep(sic.rest.symmetry, sic.rest.irrep_index)), 1))
             end
             @test sort.(reference) == dims
-            let n = numsite(lattice.supercell)
+            let n = numsites(lattice.supercell)
                 # multiplicities; the iterator of the symmorphic irrep component is the
                 # matrix element D_ii, whose projector needs the dimension of the irrep
                 t1 = sort([
@@ -374,7 +374,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
             end
 
             # the same lattice with another origin: representatives have fractional translations
-            lattice_shifted = make_lattice(unitcell_shifted, shape)
+            lattice_shifted = makelattice(unitcell_shifted, shape)
             ssym_shifted = SpaceSymmetry(tsym, [operation_about(x.matrix, [1//2, 0//1]) for x in generator_elements(psym)])
             @test !issymmorphic(ssym_shifted)
             @test !iscompatible(lattice_shifted, ssym)
@@ -394,7 +394,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         # sixfold axis at [1/3, 2/3]; sites at [0, 0] and [2/3, 1/3]
         unitcell = make_sites(KAGOME_VECTORS, [[0.0, 0.0], [2/3, 1/3]])
         for shape in ([3 0; 0 3], [2 -1; 1 1])
-            lattice = make_lattice(unitcell, shape)
+            lattice = makelattice(unitcell, shape)
             tsym = FiniteTranslationSymmetry(lattice)
             ssym = SpaceSymmetry(tsym, [operation_about(x.matrix, [1//3, 2//3]) for x in generator_elements(psym)])
             @test length(representatives(ssym)) == 12
@@ -416,7 +416,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
             [[0.1, 0.2, 0.05], [0.8, 0.1, 0.3], [0.9, 0.8, 0.55], [0.2, 0.9, 0.8]],
         )
         for shape in ([2 0 0; 0 2 0; 0 0 2], [1 0 0; 0 1 0; 0 0 4])
-            lattice = make_lattice(unitcell, shape)
+            lattice = makelattice(unitcell, shape)
             tsym = FiniteTranslationSymmetry(lattice)
             screw = SpaceOperation([0 -1 0; 1 0 0; 0 0 1], [0//1, 0//1, 1//4])
             ssym = SpaceSymmetry(tsym, [screw])
@@ -446,7 +446,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         ops = find_space_operations(unitcell, [x.matrix for x in elements(psym)], ([0, 0, 0], [0, 0, 1//2]))
         @test length(ops) == 24
         @test count(x -> !iszero(x.translation), ops) == 12
-        lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+        lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, ops)
         @test length(representatives(ssym)) == 24
@@ -471,7 +471,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
         ops = find_space_operations(unitcell, matrices, ([0, 0, 0], [1//4, 1//4, 1//4]))
         @test length(ops) == 48
         @test count(x -> iszero(x.translation), ops) == 24  # T_d
-        lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+        lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, ops)
         @test group_order(ssym) == 8 * 48
@@ -497,7 +497,7 @@ const KAGOME_VECTORS = [1 -0.5; 0 0.5*sqrt(3.0)]
             [1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0],
             [[x, x, x], [0.5 - x, 1 - x, x + 0.5], [1 - x, x + 0.5, 0.5 - x], [x + 0.5, 0.5 - x, 1 - x]],
         )
-        lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+        lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, [
             PointOperation([0 0 1; 1 0 0; 0 1 0]),
@@ -585,11 +585,11 @@ end
         addsite!(unitcell, "B", FractCoord([1 - x, h - x]))
         addsite!(unitcell, "C", FractCoord([h - x, x]))
         addsite!(unitcell, "D", FractCoord([x + h, 1 - x]))
-        return make_lattice(unitcell, [2 0; 0 2])
+        return makelattice(unitcell, [2 0; 0 2])
     end
     lattice = make(1//5)
     latticef = make(0.2)
-    @test all(getsitecoord(lattice.supercell, i) isa FractCoord{Rational{Int}} for i in 1:numsite(lattice.supercell))
+    @test all(getsitecoord(lattice.supercell, i) isa FractCoord{Rational{Int}} for i in 1:numsites(lattice.supercell))
     tsym = FiniteTranslationSymmetry(lattice)
     ssym = SpaceSymmetry(tsym, [PointOperation([0 -1; 1 0]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])])
     @test group_order(ssym) == 32

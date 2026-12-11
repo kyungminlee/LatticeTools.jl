@@ -73,7 +73,7 @@ end
 function Base.show(io::IO, symbed::SymmetryEmbedding)
     print(
         io, "SymmetryEmbedding(", symbed.symmetry, ", ",
-        numsite(symbed.lattice.supercell), " sites)",
+        numsites(symbed.lattice.supercell), " sites)",
     )
 end
 
@@ -136,7 +136,7 @@ for f in [
     :irreps,
     :irrep,
     :irrep_dimension,
-    :num_irreps, :numirreps, :irrepcount,
+    :numirreps,
 ]
     eval(quote
         @doc """
@@ -260,7 +260,7 @@ Return the name of the symmetry embedding.
 """
 function symmetry_name(arg::SymmetryEmbedding)
     return "Embed[$(symmetry_name(symmetry(arg))) on $(arg.lattice.hypercube.shape_matrix)"*
-        " with $(numsite(arg.lattice.unitcell)) sites]"
+        " with $(numsites(arg.lattice.unitcell)) sites]"
 end
 
 

@@ -97,7 +97,7 @@ using LatticeTools
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "A", FractCoord([0, 0], [0.5, 0.0]))
         addsite!(unitcell, "B", FractCoord([0, 0], [0.0, 0.5]))
-        lattice = make_lattice(unitcell, [4 0; 0 4])
+        lattice = makelattice(unitcell, [4 0; 0 4])
         tsymbed = embed(lattice, tsym)
         psymbed = embed(lattice, psym)
 
@@ -107,9 +107,9 @@ using LatticeTools
         ssymbed2 = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
         ssymbed4 = SymmorphicSymmetryEmbedding(tsymbed, psymbed)
         @test_throws ArgumentError SymmorphicSymmetryEmbedding(psymbed, tsymbed)
-        @test_throws ArgumentError SymmorphicSymmetryEmbedding(make_lattice(unitcell, [4 0; 0 3]), ssym)
+        @test_throws ArgumentError SymmorphicSymmetryEmbedding(makelattice(unitcell, [4 0; 0 3]), ssym)
 
-        let lattice2 = make_lattice(unitcell, [4 0; 0 3])
+        let lattice2 = makelattice(unitcell, [4 0; 0 3])
             tsymbed2 = translation_symmetry_embedding(lattice2)
             @test_throws ArgumentError SymmorphicSymmetryEmbedding(tsymbed2, psymbed)
         end
@@ -134,7 +134,7 @@ using LatticeTools
         psic1 = first(get_irrep_components(psymbed))
         SymmorphicIrrepComponent(tsic1, psic1)
 
-        let lattice2 = make_lattice(unitcell, [4 0; 0 3])
+        let lattice2 = makelattice(unitcell, [4 0; 0 3])
             tsymbed2 = translation_symmetry_embedding(lattice2)
             tsic2 = first(get_irrep_components(tsymbed2))
             @test_throws ArgumentError SymmorphicIrrepComponent(tsic2, psic1)
@@ -155,7 +155,7 @@ using LatticeTools
         unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "A", FractCoord([0, 0], [0.5, 0.0]))
         addsite!(unitcell, "B", FractCoord([0, 0], [0.0, 0.5]))
-        lattice = make_lattice(unitcell, [4 0; 0 4])
+        lattice = makelattice(unitcell, [4 0; 0 4])
         tsymbed = embed(lattice, tsym)
         psymbed = embed(lattice, psym)
         ssymbed = SymmorphicSymmetryEmbedding(tsymbed, psymbed)

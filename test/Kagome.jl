@@ -25,7 +25,7 @@ function make_kagome_lattice(size_matrix ::AbstractMatrix{<:Integer}; compute_sy
         ([ 0,-1], "B", [ 0, 0], "C",-1),
     ]
 
-    lattice = make_lattice(unitcell, size_matrix)
+    lattice = makelattice(unitcell, size_matrix)
     hypercube = lattice.hypercube
     supercell = lattice.supercell
     tsym = FiniteTranslationSymmetry(lattice)

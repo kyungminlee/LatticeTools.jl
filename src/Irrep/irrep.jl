@@ -63,8 +63,8 @@ struct IrrepComponent{SymmetryType<:SymmetryOrEmbedding}<:AbstractSymmetryIrrepC
         irrep_index::Integer,
         irrep_compo::Integer=1,
     ) where {S<:SymmetryOrEmbedding}
-        if !(1 <= irrep_index <= num_irreps(sym))
-            throw(ArgumentError("irrep index must be between 1 and $(num_irreps(sym))"))
+        if !(1 <= irrep_index <= numirreps(sym))
+            throw(ArgumentError("irrep index must be between 1 and $(numirreps(sym))"))
         elseif !(1 <= irrep_compo <= irrep_dimension(sym, irrep_index))
             throw(ArgumentError("irrep component must be between 1 and $(irrep_dimension(sym, irrep_index))"))
         end
@@ -106,7 +106,7 @@ Return a generator which gives `IrrepComponent(sym, irrep_index, irrep_component
 function get_irrep_components(sym::SymmetryOrEmbedding)
     return (
         IrrepComponent(sym, irrep_index, irrep_compo)
-        for irrep_index in 1:num_irreps(sym)
+        for irrep_index in 1:numirreps(sym)
         for irrep_compo in 1:irrep_dimension(sym, irrep_index)
     )
 end

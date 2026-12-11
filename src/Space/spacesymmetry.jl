@@ -369,7 +369,7 @@ function embed(lattice::Lattice, sop::SpaceOperation{<:Integer, <:Rational})
     if isnothing(site_map)
         throw(ArgumentError("lattice not compatible with $sop"))
     end
-    p = zeros(Int, numsite(lattice.supercell))
+    p = zeros(Int, numsites(lattice.supercell))
     for (i, (j, dR)) in enumerate(site_map)
         namei = getsitename(lattice.unitcell, i)
         namej = getsitename(lattice.unitcell, j)
@@ -433,7 +433,7 @@ embed(lattice::Lattice, sym::SpaceSymmetry) = SpaceSymmetryEmbedding(lattice, sy
 function Base.show(io::IO, symbed::SpaceSymmetryEmbedding)
     print(
         io, "SpaceSymmetryEmbedding(order ", group_order(symbed), ", ",
-        numsite(symbed.lattice.supercell), " sites)",
+        numsites(symbed.lattice.supercell), " sites)",
     )
 end
 
@@ -456,7 +456,7 @@ function Base.:(==)(lhs::SpaceSymmetryEmbedding, rhs::SpaceSymmetryEmbedding)
 end
 
 function symmetry_name(arg::SpaceSymmetryEmbedding)
-    return "Embed[$(symmetry_name(arg.symmetry)) with $(numsite(arg.lattice.unitcell)) sites]"
+    return "Embed[$(symmetry_name(arg.symmetry)) with $(numsites(arg.lattice.unitcell)) sites]"
 end
 
 """

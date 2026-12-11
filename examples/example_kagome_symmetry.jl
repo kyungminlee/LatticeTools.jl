@@ -125,7 +125,7 @@ println("==============")
 println()
 println("Point group: ", psym.hermann_mauguin)
 println("Number of elements: ", group_order(psym))
-println("Number of irreps: ", num_irreps(psym))
+println("Number of irreps: ", numirreps(psym))
 
 
 # ## Site Map

@@ -61,7 +61,7 @@ using LatticeTools
         @test index2 == 2
 
         @test dimension(uc) == 2
-        @test numsite(uc) == 2
+        @test numsites(uc) == 2
         @test hassite(uc, "Ox")
         @test hassite(uc, "Oy")
         @test !hassite(uc, "Oz")
@@ -82,18 +82,14 @@ using LatticeTools
         @test getsitecoord(uc, 2) == fc2
 
         # orbitals
-        @test numorbital(uc) == 0
         @test numorbitals(uc) == 0
-        @test orbitalcount(uc) == 0
 
         addorbital!(uc, "px1", 1)
         addorbital!(uc, "py1", "Ox")
         addorbital!(uc, "px2", 2)
         addorbital!(uc, "py2", "Oy")
 
-        @test numorbital(uc) == 4
         @test numorbitals(uc) == 4
-        @test orbitalcount(uc) == 4
 
         @test hasorbital(uc, "px1")
         @test hasorbital(uc, "py1")
@@ -241,8 +237,8 @@ using LatticeTools
             for shape in ([3 0; 0 3], [2 -1; 1 1], [4 -2; 2 2])
                 lattice = makelattice(uc, shape)
                 latticef = makelattice(ucf, shape)
-                n = numsite(lattice.supercell)
-                @test n == numsite(latticef.supercell)
+                n = numsites(lattice.supercell)
+                @test n == numsites(latticef.supercell)
                 for i in 1:n
                     fc = getsitecoord(lattice.supercell, i)
                     @test fc isa FractCoord{Rational{Int}}

@@ -30,3 +30,4 @@ include("test_spaceirrepname.jl")
 include("test_spacegroupdatabase.jl")
 
 include("test_momentumpath.jl")
+include("test_deprecated.jl")

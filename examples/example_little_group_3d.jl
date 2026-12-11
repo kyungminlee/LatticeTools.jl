@@ -12,7 +12,7 @@ lattice = makelattice(unitcell, [4 0 0; 0 4 0; 0 0 3], [1 0 0; 0 1 0; 0 0 1])
 tsym = FiniteTranslationSymmetry(lattice.hypercube, [1 0 0; 0 1 0; 0 0 1])
 psym = project(PointSymmetryDatabase.get(15), [1 0 0; 0 1 0; 0 0 1])
 
-for idx in 1:num_irreps(tsym)
+for idx in 1:numirreps(tsym)
     kf = tsym.fractional_momenta[idx]
     k = lattice.unitcell.reducedreciprocallatticevectors * kf
     psym_little = little_symmetry(tsym, idx, psym)

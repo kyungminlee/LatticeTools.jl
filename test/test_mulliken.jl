@@ -54,7 +54,7 @@ using LatticeTools
         for (hm, names) in expected
             psym = PointSymmetryDatabase.find3d(hm)
             @test sort(irrep_names(psym)) == sort(String.(split(names)))
-            @test irrep_names(psym) == [irrep_name(psym, i) for i in 1:num_irreps(psym)]
+            @test irrep_names(psym) == [irrep_name(psym, i) for i in 1:numirreps(psym)]
             for (i, name) in enumerate(irrep_names(psym))
                 d = irrep_dimension(psym, i)
                 letter = filter(c -> c in "ABET", name)
@@ -62,7 +62,7 @@ using LatticeTools
                 @test (d == 1) == (letter in ("A", "B") || startswith(name, r"[¹²]"))
             end
             # the trivial irrep
-            trivial = findfirst(i -> all(isapprox(1), psym.character_table[i, :]), 1:num_irreps(psym))
+            trivial = findfirst(i -> all(isapprox(1), psym.character_table[i, :]), 1:numirreps(psym))
             @test irrep_name(psym, trivial) in ("A", "A₁", "Ag", "A₁g", "A′", "A₁′")
         end
     end
@@ -159,7 +159,7 @@ using LatticeTools
         names = irrep_names(psym)
         A = [0 1 1; 1 0 1; 1 1 0]     # twice the primitive vectors of the face-centred cubic lattice
         perm = reverse(1:group_order(psym))
-        for i in 1:num_irreps(psym)
+        for i in 1:numirreps(psym)
             characters = zeros(ComplexF64, group_order(psym))
             for (icls, cls) in enumerate(psym.conjugacy_classes)
                 characters[cls] .= psym.character_table[i, icls]

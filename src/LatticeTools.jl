@@ -42,5 +42,6 @@ include("Space/spacegroupsetting.jl")
 
 
 include("momentumpath.jl")
+include("deprecated.jl")
 
 end # module

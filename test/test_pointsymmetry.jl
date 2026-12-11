@@ -47,7 +47,7 @@ using YAML
             @test LT.character_table(psym) == character_table
             @test LT.irreps(psym) == irreps
             @test all(LT.irrep(psym, i) == irreps[i] for i in 1:2)
-            @test num_irreps(psym) == 2
+            @test numirreps(psym) == 2
             @test all(LT.irrep_dimension(psym, i) == 1 for i in 1:2)
             @test generator_indices(psym) == [2]
             @test generator_elements(psym) == [PointOperation([-1 0; 0 -1])]
@@ -213,7 +213,7 @@ using YAML
     end
 
     @testset "irreps" begin
-        @test num_irreps(psym) == 5
+        @test numirreps(psym) == 5
         let χ = [1  1  1  1  1;
                  1  1  1 -1 -1;
                  1  1 -1 -1  1;
@@ -292,7 +292,7 @@ using YAML
             @test findsitemap(unitcell, element(psym,idx_C4)) == [(2, [0,0]), (1, [-1,0])]
             @test findsitemap(unitcell, psym)[idx_C4] == [(2, [0,0]), (1, [-1,0])]
 
-            lattice = make_lattice(unitcell, [2 0; 0 2])
+            lattice = makelattice(unitcell, [2 0; 0 2])
             psymbed = embed(lattice, psym)
             tsym = FiniteTranslationSymmetry(lattice)
             tsymbed = embed(lattice, tsym)
@@ -321,7 +321,7 @@ using YAML
         end # testset "lattice permutations"
 
         @testset "little group" begin
-            lattice = make_lattice(unitcell, [2 0; 0 2])
+            lattice = makelattice(unitcell, [2 0; 0 2])
             tsym = FiniteTranslationSymmetry(lattice)
             @test little_group_elements(tsym, 1, psym) == collect(1:8)
             @test little_group_elements(tsym, 2, psym) == [1,2,5,6]
@@ -336,9 +336,9 @@ using YAML
 
         @testset "little_symmetry" begin
             for LSYM in [little_symmetry]
-                lattice = make_lattice(unitcell, [4 0; 0 4])
+                lattice = makelattice(unitcell, [4 0; 0 4])
                 tsym = FiniteTranslationSymmetry(lattice)
-                for tsym_irrep in 1:num_irreps(tsym)
+                for tsym_irrep in 1:numirreps(tsym)
                     psym_little = LSYM(tsym, tsym_irrep, psym)
                     k = tsym.coordinates[tsym_irrep]
                     @test iscompatible(tsym, tsym_irrep, psym) == (k in [[0,0], [2,2]])

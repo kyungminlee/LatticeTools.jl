@@ -1,8 +1,8 @@
 export UnitCell
-export make_unitcell, makeunitcell
+export makeunitcell
 export dimension
 
-export numsite, numsites, sitecount
+export numsites
 export addsite!
 export hassite
 export getsite
@@ -11,7 +11,7 @@ export getsitecoord
 export getsiteindexcoord
 export getsitename
        
-export numorbital, numorbitals, orbitalcount
+export numorbitals
 export addorbital!
 export hasorbital
 export getorbital
@@ -147,15 +147,6 @@ function makeunitcell(
 end
 
 
-@deprecate make_unitcell(args...; kwargs...) makeunitcell(args...; kwargs...)
-
-@doc """
-    make_unitcell(args...; kwargs...)
-
-Deprecated alias of [`makeunitcell`](@ref).
-""" make_unitcell
-
-
 """
     dimension(uc)
 
@@ -165,36 +156,14 @@ dimension(uc::UnitCell) = size(uc.latticevectors, 1)
 
 
 """
-    numsite(unitcell)
-
-Number of sites of the unit cell.
-
-# Arguments
-* `uc ::UnitCell`
-"""
-numsite(uc::UnitCell) = length(uc.sites)
-
-
-"""
     numsites(unitcell)
 
-Number of sites of the unit cell. Same as [`numsite`](@ref).
+Number of sites of the unit cell.
 
 # Arguments
 * `uc ::UnitCell`
 """
 numsites(uc::UnitCell) = length(uc.sites)
-
-
-"""
-    sitecount(unitcell)
-
-Number of sites of the unit cell.
-
-# Arguments
-* `uc ::UnitCell`
-"""
-sitecount(uc::UnitCell) = length(uc.sites)
 
 
 """
@@ -368,36 +337,12 @@ end
 """
     numorbitals(unitcell)
 
-Number of orbitals of the unit cell. Same as [`numorbital`](@ref).
-
-# Arguments
-* `uc ::UnitCell`
-"""
-function numorbitals(uc::UnitCell)
-    return length(uc.orbitals)
-end
-
-"""
-    numorbital(unitcell)
-
 Number of orbitals of the unit cell.
 
 # Arguments
 * `uc ::UnitCell`
 """
-function numorbital(uc::UnitCell)
-    return length(uc.orbitals)
-end
-
-"""
-    orbitalcount(unitcell)
-
-Number of orbitals of the unit cell. Same as [`numorbital`](@ref).
-
-# Arguments
-* `uc ::UnitCell`
-"""
-function orbitalcount(uc::UnitCell)
+function numorbitals(uc::UnitCell)
     return length(uc.orbitals)
 end
 
@@ -415,7 +360,7 @@ Return the index of the new orbital.
 * `siteindex ::Integer` or `sitename ::S`
 """
 function addorbital!(uc::UnitCell{S, O}, orbitalname::O, siteindex::Integer) where {S, O}
-    1 <= siteindex <= sitecount(uc) || throw(ArgumentError("siteindex out of bounds"))
+    1 <= siteindex <= numsites(uc) || throw(ArgumentError("siteindex out of bounds"))
     haskey(uc.orbitalindices, orbitalname) && throw(ArgumentError("duplicate orbital name"))
     push!(uc.orbitals, (orbitalname, siteindex))
     uc.orbitalindices[orbitalname] = length(uc.orbitals)
@@ -636,8 +581,8 @@ end
 
 function Base.show(io::IO, uc::UnitCell)
     print(
-        io, "UnitCell(", dimension(uc), "D, ", numsite(uc), " sites, ",
-        numorbital(uc), " orbitals)",
+        io, "UnitCell(", dimension(uc), "D, ", numsites(uc), " sites, ",
+        numorbitals(uc), " orbitals)",
     )
 end
 

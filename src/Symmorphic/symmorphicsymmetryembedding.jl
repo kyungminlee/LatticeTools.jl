@@ -65,7 +65,7 @@ end
 function Base.show(io::IO, symbed::SymmorphicSymmetryEmbedding)
     print(
         io, "SymmorphicSymmetryEmbedding(order ", group_order(symbed), ", ",
-        numsite(symbed.lattice.supercell), " sites)",
+        numsites(symbed.lattice.supercell), " sites)",
     )
 end
 

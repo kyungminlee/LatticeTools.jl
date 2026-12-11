@@ -77,7 +77,7 @@ end
         d = size(latticevectors, 1)
         unitcell = makeunitcell(latticevectors; SiteType=String)
         addsite!(unitcell, "A", FractCoord(zeros(Int, d), zeros(d)))
-        lattice = make_lattice(unitcell, shape)
+        lattice = makelattice(unitcell, shape)
         return SpaceSymmetry(FiniteTranslationSymmetry(lattice), generators)
     end
 
@@ -142,7 +142,7 @@ end
             addsite!(unitcell, "F", FractCoord([0, 0], [0.1, 0.8]))
             addsite!(unitcell, "G", FractCoord([0, 0], [0.2, 0.1]))
             addsite!(unitcell, "H", FractCoord([0, 0], [0.8, 0.9]))
-            ssymbed = embed(make_lattice(unitcell, [4 0; 0 4]), ssym)
+            ssymbed = embed(makelattice(unitcell, [4 0; 0 4]), ssym)
             @test identify_space_group(ssymbed) == id
             component = first(get_irrep_components(ssymbed))
             @test irrep_name(component; notation=:cdml) == "Γ₁"

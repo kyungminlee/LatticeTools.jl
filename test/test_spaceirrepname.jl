@@ -47,7 +47,7 @@ using LinearAlgebra
         psym = PointSymmetryDatabase.find2d("4mm")
         for c in ([0, 0], [1//2, 1//2])
             unitcell = make_sites([1.0 0.0; 0.0 1.0], [Float64.(c)])
-            lattice = make_lattice(unitcell, [4 0; 0 4])
+            lattice = makelattice(unitcell, [4 0; 0 4])
             tsym = FiniteTranslationSymmetry(lattice)
             ssym = SpaceSymmetry(tsym, RSO[operation_about(x.matrix, c) for x in generator_elements(psym)])
             # two centres: [0, 0] and [1/2, 1/2]
@@ -70,7 +70,7 @@ using LinearAlgebra
 
         # same names as those of the symmorphic symmetry, when the centre is the origin
         unitcell = make_sites([1.0 0.0; 0.0 1.0], [[0.0, 0.0]])
-        lattice = make_lattice(unitcell, [4 0; 0 4])
+        lattice = makelattice(unitcell, [4 0; 0 4])
         tsym = FiniteTranslationSymmetry(lattice)
         ssym = SpaceSymmetry(tsym, RSO[operation_about(x.matrix, [0, 0]) for x in generator_elements(psym)])
         symmorphic = tsym ⋊ psym
@@ -92,7 +92,7 @@ using LinearAlgebra
         psym = PointSymmetryDatabase.find2d("6mm")
         generators = RSO[operation_about(x.matrix, [1//2, 0//1]) for x in generator_elements(psym)]
         for n in (2, 3)
-            ssym = SpaceSymmetry(FiniteTranslationSymmetry(make_lattice(unitcell, [n 0; 0 n])), generators)
+            ssym = SpaceSymmetry(FiniteTranslationSymmetry(makelattice(unitcell, [n 0; 0 n])), generators)
             @test symmetry_center(ssym) == [1//2, 0]
             @test sort(names_at(ssym, [0, 0])) == ["A₁", "A₂", "B₁", "B₂", "E₁", "E₂"]
             if n == 2
@@ -110,7 +110,7 @@ using LinearAlgebra
 
     @testset "chain, inversion on a bond" begin
         unitcell = make_sites(reshape([1.0], 1, 1), [[0.0], [0.25]])
-        lattice = make_lattice(unitcell, reshape([4], 1, 1))
+        lattice = makelattice(unitcell, reshape([4], 1, 1))
         ssym = SpaceSymmetry(FiniteTranslationSymmetry(lattice), RSO[operation_about(reshape([-1], 1, 1), [1//8])])
         @test symmetry_center(ssym) == [1//8]
         @test sort(names_at(ssym, [0])) == ["Ag", "Au"]
@@ -122,7 +122,7 @@ using LinearAlgebra
     @testset "cubic" begin
         unitcell = make_sites([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0], [[0.0, 0.0, 0.0]])
         psym = PointSymmetryDatabase.find3d("m-3m")
-        lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+        lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
         ssym = SpaceSymmetry(
             FiniteTranslationSymmetry(lattice),
             RSO[operation_about(x.matrix, [0, 0, 0]) for x in generator_elements(psym)],
@@ -141,7 +141,7 @@ using LinearAlgebra
         x = 0.2
         unitcell = make_sites([1.0 0.0; 0.0 1.0], [[x, x + 0.5], [1 - x, 0.5 - x], [0.5 - x, x], [x + 0.5, 1 - x]])
         generators = RSO[SpaceOperation([0 -1; 1 0], [0//1, 0//1]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])]
-        ssym = SpaceSymmetry(FiniteTranslationSymmetry(make_lattice(unitcell, [2 0; 0 2])), generators)
+        ssym = SpaceSymmetry(FiniteTranslationSymmetry(makelattice(unitcell, [2 0; 0 2])), generators)
         @test isnothing(symmetry_center(ssym))
         @test sort(names_at(ssym, [0, 0])) == ["A₁", "A₂", "B₁", "B₂", "E"]
         @test names_at(ssym, [1//2, 0]) == ["#1"]
@@ -150,7 +150,7 @@ using LinearAlgebra
         # p2mg
         unitcell = make_sites([1.0 0.0; 0.0 1.3], [[0.1, 0.2], [0.9, 0.8], [0.4, 0.2], [0.6, 0.8]])
         generators = RSO[SpaceOperation([1 0; 0 -1], [1//2, 0//1]), SpaceOperation([-1 0; 0 -1], [0//1, 0//1])]
-        ssym = SpaceSymmetry(FiniteTranslationSymmetry(make_lattice(unitcell, [2 0; 0 2])), generators)
+        ssym = SpaceSymmetry(FiniteTranslationSymmetry(makelattice(unitcell, [2 0; 0 2])), generators)
         @test isnothing(symmetry_center(ssym))
         @test sort(names_at(ssym, [0, 0])) == ["A₁", "A₂", "B₁", "B₂"]
         @test sort(names_at(ssym, [0, 1//2])) == ["A₁", "A₂", "B₁", "B₂"]
