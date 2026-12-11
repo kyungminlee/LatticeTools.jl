@@ -35,6 +35,10 @@ subgroup `normal`. The cosets of the lattice translations are represented by
   `j`th representative followed by the `i`th lattice translation, with the translation part
   wrapped into the supercell.
 * `element_names::Matrix{String}`
+
+Two space symmetries are `==` if they have the same lattice translations and the same
+representatives in the same order. The order matters because the elements, the tables and
+the irreps are indexed by representative; it follows the order of the generators.
 """
 struct SpaceSymmetry <: AbstractSymmetry{RationalSpaceOperation}
     normal::FiniteTranslationSymmetry
