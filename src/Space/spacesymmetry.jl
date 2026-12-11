@@ -197,6 +197,15 @@ end
 
 dimension(sym::SpaceSymmetry) = dimension(sym.normal)
 
+function Base.show(io::IO, sym::SpaceSymmetry)
+    print(
+        io, "SpaceSymmetry(order ", group_order(sym), ": ", group_order(sym.normal),
+        " translations × ", length(sym.representatives), " point operations, ",
+        isnothing(symmetry_center(sym)) ? "nonsymmorphic" : "symmorphic", ")",
+    )
+end
+
+
 Base.eltype(::SpaceSymmetry) = RationalSpaceOperation
 Base.valtype(::SpaceSymmetry) = RationalSpaceOperation
 Base.eltype(::Type{SpaceSymmetry}) = RationalSpaceOperation
@@ -420,6 +429,14 @@ struct SpaceSymmetryEmbedding <: AbstractSymmetryEmbedding
 end
 
 embed(lattice::Lattice, sym::SpaceSymmetry) = SpaceSymmetryEmbedding(lattice, sym)
+
+function Base.show(io::IO, symbed::SpaceSymmetryEmbedding)
+    print(
+        io, "SpaceSymmetryEmbedding(order ", group_order(symbed), ", ",
+        numsite(symbed.lattice.supercell), " sites)",
+    )
+end
+
 
 Base.eltype(::SpaceSymmetryEmbedding) = SitePermutation
 Base.valtype(::SpaceSymmetryEmbedding) = SitePermutation

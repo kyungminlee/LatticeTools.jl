@@ -1,5 +1,6 @@
 using Test
 using LatticeTools
+using GroupTools: generate_subgroup, group_isomorphism, group_product
 
 using LatticeTools: simplify_name
 
@@ -128,12 +129,12 @@ using YAML
                         element_names, matrix_representations, hermann_mauguin, schoenflies)
         end
         let matrix_representations = [[1 0 ; 0 1], [1 0; 0 1]]
-            PointSymmetry(
+            # no error thrown since homomorphic. Only a warning
+            @test_logs (:warn, "matrix representations not all unique") PointSymmetry(
                 group, generators,
                 conjugacy_classes, character_table, irreps,
                 element_names, matrix_representations, hermann_mauguin, schoenflies,
             )
-            # no error thrown since homomorphic.
         end
 
         let
@@ -454,4 +455,17 @@ end
     end
     @test subgroup_counts["2D"] == 57
     @test subgroup_counts["3D"] == 465
+end
+
+@testset "PointSymmetry equality" begin
+    psym1 = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])
+    psym2 = project(PointSymmetryDatabase.get(13), [1 0 0; 0 1 0])
+    psym3 = project(PointSymmetryDatabase.get(3), [1 0 0; 0 1 0])
+    @test psym1 == psym2
+    @test psym1 != psym3
+    tsym1 = FiniteTranslationSymmetry([4 0; 0 4])
+    tsym2 = FiniteTranslationSymmetry([4 0; 0 4])
+    @test tsym1 == tsym2
+    @test tsym1 != FiniteTranslationSymmetry([4 0; 0 3])
+    @test (tsym1 ⋊ psym1) == (tsym2 ⋊ psym2)
 end

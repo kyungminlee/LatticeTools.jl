@@ -6,7 +6,20 @@ export SitePermutation
 export embed
 export isidentity
 
+"""
+    AbstractSymmetryOperationEmbedding <: AbstractSymmetryOperation
+
+Abstract type for a symmetry operation embedded onto a lattice, i.e. its action on the
+sites of the lattice.
+"""
 abstract type AbstractSymmetryOperationEmbedding <: AbstractSymmetryOperation end
+
+"""
+    AbstractSpaceSymmetryOperationEmbedding <: AbstractSymmetryOperationEmbedding
+
+Abstract type for an embedding of a space symmetry operation (translation, point, or
+space operation) onto a lattice. See [`SitePermutation`](@ref).
+"""
 abstract type AbstractSpaceSymmetryOperationEmbedding <: AbstractSymmetryOperationEmbedding end
 
 
@@ -30,7 +43,6 @@ Base.:(^)(lhs::SitePermutation, rhs::Integer) = SitePermutation(lhs.permutation^
 Base.inv(sp::SitePermutation) = SitePermutation(inv(sp.permutation))
 
 # import Base.isless
-# isless(lhs::SitePermutation, rhs::SitePermutation) = isless(lhs.permutation, rhs.permutation)
 
 Base.hash(arg::SitePermutation, h::UInt) = hash(SitePermutation, hash(arg.permutation, h))
 

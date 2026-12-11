@@ -28,7 +28,7 @@ export apply_operation
 export isidentity
 export element
 export elements
-export element_names
+export element_name
 export element_names
 
 export AbstractGroup

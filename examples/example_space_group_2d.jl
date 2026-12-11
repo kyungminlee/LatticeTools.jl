@@ -27,7 +27,7 @@ end
 # ## Shastry-Sutherland lattice: Wyckoff position 4c of p4gm
 
 x = 0.2
-unitcell = make_unitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "A", FractCoord([x, x + 0.5]))
 addsite!(unitcell, "B", FractCoord([1 - x, 0.5 - x]))
 addsite!(unitcell, "C", FractCoord([0.5 - x, x]))
@@ -53,7 +53,7 @@ latticevectors = [1 -0.5; 0 0.5*sqrt(3.0)]
 psym = PointSymmetryDatabase.find2d("6mm")
 
 # sixfold axis (centre of a hexagon) at the origin
-unitcell = make_unitcell(latticevectors; SiteType=String)
+unitcell = makeunitcell(latticevectors; SiteType=String)
 addsite!(unitcell, "A", FractCoord([0.5, 0.0]))
 addsite!(unitcell, "B", FractCoord([0.5, 0.5]))
 addsite!(unitcell, "C", FractCoord([0.0, 0.5]))
@@ -66,7 +66,7 @@ report(p6mm)
 
 # the same lattice with the origin at site A: the sixfold axis is now at c = [1/2, 0], and
 # the point operation M about c is {M | c - M c}
-unitcell_shifted = make_unitcell(latticevectors; SiteType=String)
+unitcell_shifted = makeunitcell(latticevectors; SiteType=String)
 addsite!(unitcell_shifted, "A", FractCoord([0.0, 0.0]))
 addsite!(unitcell_shifted, "B", FractCoord([0.0, 0.5]))
 addsite!(unitcell_shifted, "C", FractCoord([0.5, 0.5]))

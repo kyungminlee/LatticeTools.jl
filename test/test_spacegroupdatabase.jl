@@ -75,7 +75,7 @@ end
 
     function make_symmetry(latticevectors, shape, generators)
         d = size(latticevectors, 1)
-        unitcell = make_unitcell(latticevectors; SiteType=String)
+        unitcell = makeunitcell(latticevectors; SiteType=String)
         addsite!(unitcell, "A", FractCoord(zeros(Int, d), zeros(d)))
         lattice = make_lattice(unitcell, shape)
         return SpaceSymmetry(FiniteTranslationSymmetry(lattice), generators)
@@ -133,7 +133,7 @@ end
             @test (id.number, id.symbol) == (11, "p4mm")
             @test id.transformation == [1 0; 0 1]
             @test id.origin == [0, 0]
-            unitcell = make_unitcell(square; SiteType=String)
+            unitcell = makeunitcell(square; SiteType=String)
             addsite!(unitcell, "A", FractCoord([0, 0], [0.1, 0.2]))
             addsite!(unitcell, "B", FractCoord([0, 0], [0.9, 0.8]))
             addsite!(unitcell, "C", FractCoord([0, 0], [0.8, 0.1]))

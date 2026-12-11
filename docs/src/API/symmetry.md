@@ -9,6 +9,7 @@ CurrentModule = LatticeTools
 
 ```@docs
 FiniteTranslationSymmetry
+TranslationSymmetry
 ```
 
 ### Constructors
@@ -132,6 +133,7 @@ LatticeTools.read_point_symmetry(::AbstractDict)
 
 ```@docs
 LatticeTools.IrrepDatabase
+IrrepData
 ```
 
 

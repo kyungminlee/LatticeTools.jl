@@ -31,24 +31,27 @@ import LinearAlgebra
 
 
 """
-    UnitCell{S}
+    UnitCell{S, O}
 
-Represent a unitcell of a lattice, which contains sites at fixed locations
-(does not yet implement multiple orbitals per site). It is recommended to use `makeunitcell`
+Represent a unitcell of a lattice, which contains sites at fixed locations, and orbitals
+each of which belongs to one of the sites. It is recommended to use `makeunitcell`
 rather than the constructor to make a UnitCell object.
 
 # Parameters
-- `O`: type of "site". Any type can be used, but we recommend using `String`
-  or tuple of `String` and `Int` for compatibility with JSON.
+- `S`: type of the name of a site. Any type other than integers can be used, but we
+  recommend using `String` or tuple of `String` and `Int` for compatibility with JSON.
+- `O`: type of the name of an orbital. Any type other than integers can be used.
 
 # Fields
 - `latticevectors::Array{Float64, 2}`: Lattice vectors
+- `sites::Vector{Tuple{S, FractCoord}}`: List of sites within unit cell
+- `orbitals::Vector{Tuple{O, Int}}`: List of orbitals, each with the index of its site
 - `reducedreciprocallatticevectors::Array{Float64, 2}`: Reduced reciprocal lattice vectors
    (transpose of inverse of `latticevectors`)
 - `reciprocallatticevectors ::Array{Float64, 2}`: Reciprocal lattice vectors.
   `2π * reducedreciprocallatticevectors`
-- `sites::Vector{Tuple{T, FractCoord}}`: List of sites within unit cell
-- `siteindices::Dict{T, Int}`: Indices of sites
+- `siteindices::Dict{S, Int}`: Indices of sites
+- `orbitalindices::Dict{O, Int}`: Indices of orbitals
 """
 mutable struct UnitCell{S, O}
     latticevectors::Matrix{Float64}
@@ -146,6 +149,12 @@ end
 
 @deprecate make_unitcell(args...; kwargs...) makeunitcell(args...; kwargs...)
 
+@doc """
+    make_unitcell(args...; kwargs...)
+
+Deprecated alias of [`makeunitcell`](@ref).
+""" make_unitcell
+
 
 """
     dimension(uc)
@@ -166,6 +175,14 @@ Number of sites of the unit cell.
 numsite(uc::UnitCell) = length(uc.sites)
 
 
+"""
+    numsites(unitcell)
+
+Number of sites of the unit cell. Same as [`numsite`](@ref).
+
+# Arguments
+* `uc ::UnitCell`
+"""
 numsites(uc::UnitCell) = length(uc.sites)
 
 
@@ -348,19 +365,55 @@ end
 
 # === Orbitals ===
 
+"""
+    numorbitals(unitcell)
+
+Number of orbitals of the unit cell. Same as [`numorbital`](@ref).
+
+# Arguments
+* `uc ::UnitCell`
+"""
 function numorbitals(uc::UnitCell)
     return length(uc.orbitals)
 end
 
+"""
+    numorbital(unitcell)
+
+Number of orbitals of the unit cell.
+
+# Arguments
+* `uc ::UnitCell`
+"""
 function numorbital(uc::UnitCell)
     return length(uc.orbitals)
 end
 
+"""
+    orbitalcount(unitcell)
+
+Number of orbitals of the unit cell. Same as [`numorbital`](@ref).
+
+# Arguments
+* `uc ::UnitCell`
+"""
 function orbitalcount(uc::UnitCell)
     return length(uc.orbitals)
 end
 
 
+"""
+    addorbital!(unitcell, orbitalname, siteindex)
+    addorbital!(unitcell, orbitalname, sitename)
+
+Add an orbital to the unit cell, at the site specified by its index or its name.
+Return the index of the new orbital.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `orbitalname ::O`
+* `siteindex ::Integer` or `sitename ::S`
+"""
 function addorbital!(uc::UnitCell{S, O}, orbitalname::O, siteindex::Integer) where {S, O}
     1 <= siteindex <= sitecount(uc) || throw(ArgumentError("siteindex out of bounds"))
     haskey(uc.orbitalindices, orbitalname) && throw(ArgumentError("duplicate orbital name"))
@@ -376,16 +429,47 @@ function addorbital!(uc::UnitCell{S, O}, orbitalname::O, sitename::S) where {S, 
 end
 
 
+"""
+    hasorbital(unitcell, name)
+
+Test whether the unit cell contains the orbital of given name.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `name ::O`
+"""
 function hasorbital(uc::UnitCell{S, O}, name::O) where {S, O}
     return haskey(uc.orbitalindices, name)
 end
 
 
+"""
+    getorbitalindex(unitcell, name)
+
+Get the index of the given orbital.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `name ::O`
+"""
 function getorbitalindex(uc::UnitCell{S, O}, name::O) where {S, O}
     return uc.orbitalindices[name]
 end
 
 
+"""
+    getorbital(unitcell, name)
+    getorbital(unitcell, index)
+
+Get the orbital (its name and the index of its site) with the given name or index.
+
+# Arguments
+* `uc ::UnitCell{S, O}`
+* `name ::O` or `index ::Integer`
+
+# Return
+* `(orbitalname, siteindex)`
+"""
 function getorbital(uc::UnitCell{S, O}, name::O) where {S, O}
     return uc.orbitals[uc.orbitalindices[name]]
 end
@@ -396,15 +480,46 @@ function getorbital(uc::UnitCell, index::Integer)
 end
 
 
+"""
+    getorbitalname(unitcell, index)
+
+Get the name of the orbital at the given index.
+
+# Arguments
+* `uc ::UnitCell`
+* `index ::Integer`
+"""
 function getorbitalname(uc::UnitCell, index::Integer)
     return uc.orbitals[index][1]
 end
 
+
+"""
+    getorbitalsiteindex(unitcell, index)
+
+Get the index of the site which the orbital at the given index belongs to.
+
+# Arguments
+* `uc ::UnitCell`
+* `index ::Integer`
+"""
 function getorbitalsiteindex(uc::UnitCell, index::Integer)
     return uc.orbitals[index][2]
 end
 
 
+"""
+    getorbitalcoord(unitcell, index)
+
+Get the fractional coordinates of the orbital at the given index, i.e. those of its site.
+
+# Arguments
+* `uc ::UnitCell`
+* `index ::Integer`
+
+# Return
+* `FractCoord`
+"""
 function getorbitalcoord(uc::UnitCell, index::Integer)
     return getsitecoord(uc, getorbitalsiteindex(uc, index))
 end
@@ -519,10 +634,19 @@ function momentumgrid(uc::UnitCell, shape::AbstractVector{<:Integer})
 end
 
 
+function Base.show(io::IO, uc::UnitCell)
+    print(
+        io, "UnitCell(", dimension(uc), "D, ", numsite(uc), " sites, ",
+        numorbital(uc), " orbitals)",
+    )
+end
+
+
 function Base.:(==)(lhs::UnitCell{O}, rhs::UnitCell{O}) where O
     return (
         lhs.latticevectors == rhs.latticevectors &&
-        lhs.sites == rhs.sites
+        lhs.sites == rhs.sites &&
+        lhs.orbitals == rhs.orbitals
     )
 end
 

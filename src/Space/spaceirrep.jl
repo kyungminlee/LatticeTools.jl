@@ -32,6 +32,15 @@ struct SpaceIrrep
     characters::Vector{ComplexF64}
 end
 
+function Base.show(io::IO, irrep::SpaceIrrep)
+    print(
+        io, "SpaceIrrep(momentum index ", irrep.momentum_index,
+        ", dimension ", length(irrep.cosets),
+        ", little co-group of order ", length(irrep.little_cogroup), ")",
+    )
+end
+
+
 """
     irrep_dimension(irrep::SpaceIrrep)
 
@@ -248,6 +257,16 @@ struct SpaceIrrepComponent{S<:Union{SpaceSymmetry, SpaceSymmetryEmbedding}} <: A
         return new{S}(symmetry, irrep, irrep_component)
     end
 end
+
+function Base.show(io::IO, sic::SpaceIrrepComponent)
+    print(
+        io, "SpaceIrrepComponent(order ", group_order(sic.symmetry),
+        ", momentum index ", sic.irrep.momentum_index,
+        ", irrep dimension ", irrep_dimension(sic.irrep),
+        ", component ", sic.irrep_component, ")",
+    )
+end
+
 
 GroupTools.group_order(sic::SpaceIrrepComponent) = group_order(sic.symmetry)
 

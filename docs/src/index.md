@@ -6,25 +6,25 @@
 **LatticeTools.jl** is a Julia package for defining lattices and performing space symmetry analysis on them, useful for creating and solving quantum Hamiltonians.
 
 ## Features
-- **Unit cell definition**: Supports definition of unit cells with arbitrary shape in arbitrary dimension and with basis sites. Orbitals within a site is not yet implemented.
+- **Unit cell definition**: Supports definition of unit cells with arbitrary shape in arbitrary dimension and with basis sites, each of which can hold orbitals.
 - **Lattice definition**: Supports definition of a lattice with a unit cell with periodic boundary condition.
 - **Momentum space**: Provides methods for transformations between real space and momentum space.
-- **Symmetry analysis**: Supports group representation theoretical analysis on translation and point symmetry. Currently, only symmorphic space groups are supported.
+- **Symmetry analysis**: Supports group representation theoretical analysis on translation, point, and space symmetry. Both symmorphic space groups (`SymmorphicSymmetry`) and nonsymmorphic space groups (`SpaceSymmetry`) are supported.
 
 
 ## Installation
 
-`LatticeTools` is currently not included in Julia's default package registry.
-To install, add the package registry `KyugminLeeRegistry` and then install the package:
+The package is registered in [KyungminLeeRegistry](https://github.com/kyungminlee/KyungminLeeRegistry.jl).
+
 ```julia-repl
-(@v1.5) pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.git
-(@v1.5) pkg> add LatticeTools
+pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
+pkg> add LatticeTools
 ```
 
 
 ## Quick Example
 
-```@example example-unitcell
+```@example example-index
 using LatticeTools
 
 unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)

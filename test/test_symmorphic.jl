@@ -177,3 +177,43 @@ using LatticeTools
         )
     end
 end
+
+
+@testset "show" begin
+    unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+    addsite!(unitcell, "A", FractCoord([0, 0], [0.0, 0.0]))
+    lattice = makelattice(unitcell, [3 0; 0 3])
+    tsym = FiniteTranslationSymmetry(lattice)
+    psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
+    ssym = SymmorphicSymmetry(tsym, psym)
+    tsymbed = embed(lattice, tsym)
+    psymbed = embed(lattice, psym)
+    ssymbed = embed(lattice, ssym)
+
+    @test repr(unitcell) == "UnitCell(2D, 1 sites, 0 orbitals)"
+    @test repr(lattice) == "Lattice(1 sites/cell, shape [3 0; 0 3], 9 sites)"
+    @test repr(lattice.hypercube) == "Hypercube(shape [3 0; 0 3])"
+    @test repr(tsym) == "FiniteTranslationSymmetry(shape [3 0; 0 3], order 9)"
+    @test repr(psym) == "PointSymmetry(4mm, order 8)"
+    @test startswith(repr(ssym), "SymmorphicSymmetry(order 72: ")
+
+    objects = Any[
+        unitcell, lattice, lattice.hypercube, tsym, psym, ssym, tsymbed, psymbed, ssymbed,
+        first(get_irrep_components(tsym)), first(get_irrep_components(psym)),
+        first(get_irrep_components(ssym)),
+        first(get_irrep_components(tsymbed)), first(get_irrep_components(psymbed)),
+        first(get_irrep_components(ssymbed)),
+        # larger objects must not print their contents
+        FiniteTranslationSymmetry([12 0; 0 12]),
+        makelattice(unitcell, [12 0; 0 12]),
+        first(get_irrep_components(SymmorphicSymmetry(FiniteTranslationSymmetry([12 0; 0 12]), psym))),
+    ]
+    for object in objects
+        for text in [repr(object), sprint(show, MIME("text/plain"), object)]
+            @test length(text) < 200
+            @test startswith(text, string(nameof(typeof(object))) * "(")
+            @test endswith(text, ")")
+            @test !occursin('\n', text)
+        end
+    end
+end

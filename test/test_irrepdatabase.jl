@@ -41,5 +41,9 @@ using LatticeTools
     @testset "find_irrep" begin
         (irrep, matrep_new, ϕ) = IrrepDatabase.find_irrep([ [1 0; 0 1], [1 0; 0 -1]])
         @test irrep.group == FiniteGroup([1 2; 2 1])
+        # a cyclic group of order 7 is not a crystallographic point group
+        let n = 7, matrep = [[Int(mod(i + s, n) == mod(j, n)) for j in 0:n-1, i in 0:n-1] for s in 0:n-1]
+            @test_throws ArgumentError IrrepDatabase.find_irrep(matrep)
+        end
     end
 end

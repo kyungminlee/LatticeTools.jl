@@ -121,9 +121,9 @@ end
 
 
 """
-    find2d(element_names::AbstractVector{<:AbstractString})
+    findindex2d(element_names::AbstractVector{<:AbstractString})
 
-Find a two-dimensional point group symmetry by element names.
+Find the index of a two-dimensional point group symmetry by element names.
 The names will be "simplified", without any subscripts.
 """
 function findindex2d(element_names::AbstractVector{<:AbstractString})
@@ -132,8 +132,25 @@ function findindex2d(element_names::AbstractVector{<:AbstractString})
 end
 
 
+"""
+    find2d(element_names::AbstractVector{<:AbstractString})
+
+Find a two-dimensional point group symmetry by element names.
+The names will be "simplified", without any subscripts.
+"""
 function find2d(element_names::AbstractVector{<:AbstractString})
     return get2d(findindex2d(element_names))
+end
+
+"""
+    findindex3d(element_names::AbstractVector{<:AbstractString})
+
+Find the index of a three-dimensional point group symmetry by element names.
+The names will be "simplified", without any subscripts.
+"""
+function findindex3d(element_names::AbstractVector{<:AbstractString})
+    simple_names = sort(simplify_name.(element_names))
+    return POINT_SYMMETRY_LOOKUP_3D[simple_names]
 end
 
 """
@@ -141,16 +158,7 @@ end
 
 Find a three-dimensional point group symmetry by element names.
 The names will be "simplified", without any subscripts.
-
-```julia
-PointSymmetry
-````
 """
-function findindex3d(element_names::AbstractVector{<:AbstractString})
-    simple_names = sort(simplify_name.(element_names))
-    return POINT_SYMMETRY_LOOKUP_3D[simple_names]
-end
-
 function find3d(element_names::AbstractVector{<:AbstractString})
     return get3d(findindex3d(element_names))
 end

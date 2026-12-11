@@ -22,6 +22,14 @@ struct Lattice{S, O}
 end
 
 
+function Base.show(io::IO, lattice::Lattice)
+    print(
+        io, "Lattice(", numsite(lattice.unitcell), " sites/cell, shape ",
+        lattice.hypercube.shape_matrix, ", ", numsite(lattice.supercell), " sites)",
+    )
+end
+
+
 function Base.:(==)(lhs::Lattice{S, O}, rhs::Lattice{S, O}) where {S, O}
     return (
         lhs.unitcell == rhs.unitcell
@@ -48,7 +56,7 @@ end
     makelattice(unitcell, shape)
 
 Create a `Lattice` from `unitcell` and `shape`.
-Generating translations are fouond using `find_generators`.
+Generating translations are found using `find_generators`.
 
 # Arguments
 - `unitcell`
@@ -86,7 +94,6 @@ function makelattice(
     end
     return Lattice{S, O}(unitcell, hypercube, unitcell_coordinates, new_unitcell)
 end
-#TODO unit testing for lattice with wrong dimensions
 
 
 """

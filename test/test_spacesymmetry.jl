@@ -29,7 +29,7 @@ function find_space_operations(unitcell, matrices, translations)
 end
 
 function make_sites(latticevectors, sites)
-    unitcell = make_unitcell(latticevectors; SiteType=String)
+    unitcell = makeunitcell(latticevectors; SiteType=String)
     for (i, fc) in enumerate(sites)
         addsite!(unitcell, "S$i", FractCoord(fc))
     end
@@ -580,7 +580,7 @@ end
     # Shastry-Sutherland lattice (p4gm), with exact and with floating point coordinates
     function make(x)
         h = one(x) / 2
-        unitcell = make_unitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+        unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
         addsite!(unitcell, "A", FractCoord([x, x + h]))
         addsite!(unitcell, "B", FractCoord([1 - x, h - x]))
         addsite!(unitcell, "C", FractCoord([h - x, x]))
@@ -601,4 +601,38 @@ end
     end
     # mirror without the glide is not a symmetry
     @test isnothing(findsitemap(lattice.unitcell, SpaceOperation([-1 0; 0 1], [0//1, 0//1])))
+end
+
+
+@testset "SpaceSymmetry show" begin
+    # p4mm (symmorphic) and p2mg (nonsymmorphic)
+    unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+    addsite!(unitcell, "A", FractCoord([0, 0], [0.0, 0.0]))
+    lattice = makelattice(unitcell, [3 0; 0 3])
+    tsym = FiniteTranslationSymmetry(lattice)
+    psym = project(PointSymmetryDatabase.find("4mm"), [1 0 0; 0 1 0])
+    symmorphic = SpaceSymmetry(tsym, psym)
+    @test repr(symmorphic) == "SpaceSymmetry(order 72: 9 translations × 8 point operations, symmorphic)"
+
+    glide = SpaceOperation([1 0; 0 -1], [1//2, 0//1])
+    rotation = SpaceOperation([-1 0; 0 -1], [0//1, 0//1])
+    tsym2 = FiniteTranslationSymmetry([4 0; 0 4])
+    nonsymmorphic = SpaceSymmetry(tsym2, [glide, rotation])
+    @test repr(nonsymmorphic) == "SpaceSymmetry(order 64: 16 translations × 4 point operations, nonsymmorphic)"
+
+    symbed = embed(lattice, symmorphic)
+    objects = Any[
+        symmorphic, nonsymmorphic, symbed,
+        first(get_irrep_components(symmorphic)), first(get_irrep_components(symmorphic)).irrep,
+        last(collect(get_irrep_components(nonsymmorphic))),
+        first(get_irrep_components(symbed)),
+    ]
+    for object in objects
+        for text in [repr(object), sprint(show, MIME("text/plain"), object)]
+            @test length(text) < 200
+            @test startswith(text, string(nameof(typeof(object))) * "(")
+            @test endswith(text, ")")
+            @test !occursin('\n', text)
+        end
+    end
 end

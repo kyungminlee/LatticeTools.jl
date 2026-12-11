@@ -8,7 +8,12 @@ export fractional_momentum
 """
     SymmorphicSymmetryEmbedding{S1<:AbstractSymmetry, S2<:AbstractSymmetry}<:AbstractSymmetryEmbedding
 
+Embedding of a [`SymmorphicSymmetry`](@ref) of `S1` ⋊ `S2` onto a lattice.
 
+# Fields
+* `lattice::Lattice`
+* `normal::SymmetryEmbedding{S1}`: embedding of the normal subgroup
+* `rest::SymmetryEmbedding{S2}`: embedding of the rest
 """
 struct SymmorphicSymmetryEmbedding{
     S1<:AbstractSymmetry,
@@ -56,6 +61,14 @@ end
 
 # ⋉(rest::SymmetryEmbedding, normal::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
 # ⋉ˢ(rest::SymmetryEmbedding, normal::SymmetryEmbedding) = SymmorphicSymmetryEmbedding(normal, rest)
+
+function Base.show(io::IO, symbed::SymmorphicSymmetryEmbedding)
+    print(
+        io, "SymmorphicSymmetryEmbedding(order ", group_order(symbed), ", ",
+        numsite(symbed.lattice.supercell), " sites)",
+    )
+end
+
 
 Base.eltype(::SymmorphicSymmetryEmbedding) = SitePermutation
 Base.valtype(::SymmorphicSymmetryEmbedding) = SitePermutation

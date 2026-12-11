@@ -31,7 +31,10 @@ simplify_name(name::AbstractString) = replace(replace(name, r"<sub>.*?</sub>"=>"
 """
     PointSymmetry
 
-# Arguments
+Represent a point symmetry: a finite group of point operations, whose matrices are in
+units of the lattice vectors, together with its character table and irreps.
+
+# Fields
 * `elements::Vector{PointOperation{Int}}`
 * `group::FiniteGroup`
 * `generators::Vector{Int}`
@@ -105,7 +108,7 @@ struct PointSymmetry <: AbstractSymmetry{PointOperation{Int}}
                 throw(ArgumentError("size of character table does not match the number of conjugacy classes"))
             end
             if length(irreps) != n
-                throw(ArgumentError("number of irreps match the number of conjugacy classes"))
+                throw(ArgumentError("number of irreps does not match the number of conjugacy classes"))
             end
         end
         for rep in irreps
@@ -225,6 +228,15 @@ end
 
 ## Basic properties
 
+function Base.:(==)(lhs::PointSymmetry, rhs::PointSymmetry)
+    return (
+        lhs.elements == rhs.elements
+        && lhs.element_names == rhs.element_names
+        && lhs.hermann_mauguin == rhs.hermann_mauguin
+    )
+end
+
+
 """
     dimension(sym::PointSymmetry)
 
@@ -289,7 +301,7 @@ GroupTools.group_multiplication_table(sym::PointSymmetry) = group_multiplication
 """
     generator_indices(sym::PointSymmetry)
 
-Return indices of the generating translations.
+Return indices of the generating point operations.
 """
 generator_indices(sym::PointSymmetry) = sym.generators
 
@@ -301,9 +313,9 @@ Return the generating point operations.
 generator_elements(sym::PointSymmetry) = element(sym, sym.generators)
 
 """
-    symmetry_name(sym::FiniteTranslationSymmetry)
+    symmetry_name(sym::PointSymmetry)
 
-Name of the point symmetry. Return `FiniteTranslationSymmetry[<Hermann Mauguin>]`.
+Name of the point symmetry. Return `PointSymmetry[<Hermann Mauguin>]`.
 """
 symmetry_name(sym::PointSymmetry) = "PointSymmetry[$(sym.hermann_mauguin)]"
 
@@ -326,6 +338,11 @@ function symmetry_canonize(sym::PointSymmetry)
     canonize(arg::PointOperation{<:Integer}) = arg
     canonize(arg::SpaceOperation{<:Integer, <:Integer}) = arg
     return canonize
+end
+
+
+function Base.show(io::IO, sym::PointSymmetry)
+    print(io, "PointSymmetry(", sym.hermann_mauguin, ", order ", group_order(sym), ")")
 end
 
 
@@ -410,131 +427,3 @@ irrepcount(sym::PointSymmetry) = length(sym.irreps)
 Dimension of the `idx`th irrep of the point symmetry.
 """
 irrep_dimension(sym::PointSymmetry, idx::Integer) = size(first(irrep(sym, idx)), 2)
-
-
-
-
-# """
-#     get_site_permutation(lattice, matrix_representation, site_map)
-#
-# Get a list of `Permutation` which represents the element of the point group
-# specified by the `matrix_representation` and `site_map`, which respectively
-# contain information about how the Bravais lattice transforms, and how the
-# basis sites transforms.
-# """
-# function get_site_permutation(
-#             lattice::Lattice,
-#             matrix_representation::AbstractMatrix{<:Integer},
-#             site_map::AbstractVector{<:Tuple{<:Integer, <:AbstractVector{<:Integer}}})
-#     p = zeros(Int, numsite(lattice.supercell))
-#     for (i, (j, dR)) in enumerate(site_map)
-#         namei = getsitename(lattice.unitcell, i)
-#         namej = getsitename(lattice.unitcell, j)
-#         for Ri in lattice.hypercube.coordinates
-#             _, Rj = lattice.hypercube.wrap(matrix_representation * Ri + dR)
-#             i_super = lattice.supercell.siteindices[(namei, Ri)]
-#             j_super = lattice.supercell.siteindices[(namej, Rj)]
-#             p[i_super] = j_super
-#         end
-#     end
-#     return Permutation(p)
-# end
-
-
-# function get_site_permutations(lattice::Lattice, point_symmetry::PointSymmetry)
-#     # sitemap contains how sites of the "unitcell" transform under
-#     # every point group operations. Uses heuristics
-#     sitemap = findsitemap(lattice.unitcell, point_symmetry)
-
-#     permutations = Permutation[]
-#     sizehint!(permutations, group_order(point_symmetry))
-
-#     for (i_elem, (matrep, orbmap)) in enumerate(zip(point_symmetry.matrix_representations, sitemap))
-#         p = zeros(Int, numsite(lattice.supercell))
-#         for (i, (j, dR)) in enumerate(orbmap)
-#             namei = getsitename(lattice.unitcell, i)
-#             namej = getsitename(lattice.unitcell, j)
-#             for Ri in lattice.hypercube.coordinates
-#                 _, Rj = lattice.hypercube.wrap(matrep * Ri + dR)
-#                 i_super = lattice.supercell.siteindices[(namei, Ri)]
-#                 j_super = lattice.supercell.siteindices[(namej, Rj)]
-#                 p[i_super] = j_super
-#             end
-#         end
-#         push!(permutations, Permutation(p))
-#     end
-#     return permutations
-# end
-
-
-# function get_irrep_iterator(lattice::Lattice,
-#                             tsym::FiniteTranslationSymmetry,
-#                             psym::PointSymmetry,
-#                             tsym_irrep_index::Integer,
-#                             psym_irrep_index::Integer,
-#                             tsym_irrep_compo::Integer=1,
-#                             psym_irrep_compo::Integer=1,
-#                             tol::Real=Base.rtoldefault(Float64)
-#                             )
-#
-#     if tsym_irrep_compo != 1 || psym_irrep_compo != 1
-#         @warn "Currently only supports Gamma point, trivial point irrep"
-#     end
-#     #@assert iscompatible(tsym, psym)
-#
-#     tsym_permutations = get_site_permutations(lattice, tsym)
-#     tsym_irrep = irrep(tsym, tsym_irrep_index)
-#     tsym_irrep_components = [m[tsym_irrep_compo, tsym_irrep_compo] for m in tsym_irrep]
-#
-#     psym_permutations = get_site_permutations(lattice, psym)
-#
-#     psym_irrep = irrep(psym, psym_irrep_index)
-#     psym_irrep_components = [m[psym_irrep_compo, psym_irrep_compo] for m in psym_irrep]
-#
-#     return (
-#         (psym_perm * tsym_perm ,  psym_phase * tsym_phase)
-#         for (tsym_perm, tsym_phase) in zip(tsym_permutations,
-#                                            tsym_irrep_components)
-#         for (psym_perm, psym_phase) in zip(psym_permutations,
-#                                            psym_irrep_components)
-#         #if abs(tsym_phase)>tol && abs(psym_phase) > tol
-#     )
-# end
-
-
-# function parse_seitz(name::AbstractString)
-#     m = match(r"([12346m])(<sup>([-+])</sup>)?(<sub>(.*)?</sub>)?", name)
-#     main_str, chiral_str, axis_str = m[1], m[3], m[5]
-#     axis = Int[]
-#     while !isempty(axis_str)
-#         m2 = match(r"^(-?\d)(.*)$", axis_str)
-#         push!(axis, parse(Int, m2[1]))
-#         axis_str = m2[2]
-#     end
-#     if !isempty(axis) && first(axis[axis!=0]) < 0
-#         axis[:] = -axis
-#     end
-#     return (main_str, isnothing(chiral_str) ? "" : chiral_str, axis)
-# end
-
-# export get_hermann_mauguin
-# function get_hermann_mauguin(group::FiniteGroup,
-#                               element_names::AbstractVector{<:AbstractString})
-#     # 1. find principal
-#     is_rotation = [startswith(name, r"-?[2346]") for name in element_names]
-#     is_reflection = [startswith(name, r"m") for name in element_names]
-#     elements = parse_seitz.(element_names)
-#
-#     if any(is_rotation)
-#         _, principal_rotation_index = minimum((-pl, i) for (i, pl) in enumerate(group.period_lengths) if is_rotation[i])
-#
-#
-#     else
-#         if any(is_reflection)
-#             conjugacy_elements = [x[1] for x in elements[ [first(cc) for cc in group.conjugacy_classes[2:end]] ]]
-#             return join(conjugacy_elements)
-#         else
-#             return "1"
-#         end
-#     end
-# end

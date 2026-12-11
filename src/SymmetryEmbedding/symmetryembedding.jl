@@ -8,6 +8,12 @@ export symmetry
 export generator_elements, generator_indices
 export fractional_momentum
 
+"""
+    AbstractSymmetryEmbedding
+
+Abstract type for an embedding of a symmetry onto a lattice, whose elements are the
+embeddings of the elements of the symmetry.
+"""
 abstract type AbstractSymmetryEmbedding end
 
 const SymmetryOrEmbedding = Union{<:AbstractSymmetry, <:AbstractSymmetryEmbedding}
@@ -64,6 +70,14 @@ struct SymmetryEmbedding{SymmetryType}<:AbstractSymmetryEmbedding
     end
 end
 
+function Base.show(io::IO, symbed::SymmetryEmbedding)
+    print(
+        io, "SymmetryEmbedding(", symbed.symmetry, ", ",
+        numsite(symbed.lattice.supercell), " sites)",
+    )
+end
+
+
 Base.eltype(::SymmetryEmbedding) = SitePermutation
 Base.valtype(::SymmetryEmbedding) = SitePermutation
 Base.eltype(::Type{<:SymmetryEmbedding}) = SitePermutation
@@ -94,8 +108,8 @@ symmetry(symbed::SymmetryEmbedding) = symbed.symmetry
     generator_elements(symbed::SymmetryEmbedding)
 
 Get the generators of the symmetry embedding, based on the generators of the underlying
-symmetry. The embedding is allowed to be one-to-one, in which case the return value may
-contain duplicates.
+symmetry. The embedding is not required to be faithful (it can be many-to-one), in which
+case the return value may contain duplicates.
 """
 generator_elements(symbed::SymmetryEmbedding) = element(symbed, generator_indices(symbed))
 
@@ -136,7 +150,6 @@ for f in [
 end
 
 
-
 """
     fractional_momentum(symbed::SymmetryEmbedding{FiniteTranslationSymmetry}, args...)
 
@@ -167,7 +180,8 @@ end
 
 Check whether the point symmetry embedding `psymbed` is compatible with
 the translation symmetry irrep defined by `tsym_irrep_index` and `symmetry(tsymbed)`.
-In other words, the little group elements
+In other words, test whether every element of `psymbed` belongs to the little group of the
+momentum of the irrep.
 """
 function iscompatible(
     tsymbed::SymmetryEmbedding{FiniteTranslationSymmetry},
@@ -273,42 +287,3 @@ function translation_symmetry_embedding(lattice::Lattice)
     tsym = FiniteTranslationSymmetry(lattice)
     return embed(lattice, tsym)
 end
-
-
-# struct SymmorphicSpaceSymmetryEmbedding<:AbstractSymmetryEmbedding
-#     lattice::Lattice
-#     translation_symmetry::FiniteTranslationSymmetry
-#     point_symmetry::PointSymmetry
-#     elements::Matrix{SitePermutation}
-
-#     function SymmorphicSpaceSymmetryEmbedding(
-#                 lattice::Lattice,
-#                 translation::FiniteTranslationSymmetry,
-#                 point::PointSymmetry)
-#         if !iscompatible(translation, point)
-#             throw(ArgumentError("translation symmetry and point symmetry not compatible"))
-#         end
-#         tels = [embed(lattice, elem) for elem in translation.elements]
-#         pels = [embed(lattice, elem) for elem in point.elements]
-
-#         if !allunique(pels)
-#             throw(ArgumentError("lattice too small for the point symmetry operation (not faithful)"))
-#         end
-
-#         elements = [pop * top for top in tels, pop in pels]
-#         @assert size(elements) == (length(tels), length(pels))
-#         new(lattice, translation, point, elements)
-#     end
-# end
-
-
-# function embed(lattice::Lattice, tsym::FiniteTranslationSymmetry, psym::PointSymmetry)
-#     SymmorphicSpaceSymmetryEmbedding(lattice, tsym, psym)
-# end
-
-
-# function symmetry_name(arg::SymmorphicSpaceSymmetryEmbedding)
-#     name1 = symmetry_name(symmetry(arg.component1))
-#     name2 = symmetry_name(symmetry(arg.component2))
-#     return "Embed[$name1 ⋊ $name2 on $(arg.lattice.hypercube.scale_matrix)]"
-# end

@@ -6,7 +6,7 @@ using LinearAlgebra
     RSO = SpaceOperation{Int, Rational{Int}}
 
     function make_sites(latticevectors, sites)
-        unitcell = make_unitcell(latticevectors; SiteType=String)
+        unitcell = makeunitcell(latticevectors; SiteType=String)
         for (i, fc) in enumerate(sites)
             addsite!(unitcell, "S$i", FractCoord(fc))
         end

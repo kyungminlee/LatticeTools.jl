@@ -34,7 +34,7 @@ end
 # The glides make the irreps at the zone boundary differ from those of a point group.
 # The Mulliken names are then `#n`, while the standard names are those of the tables.
 
-unitcell = make_unitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
+unitcell = makeunitcell([1.0 0.0; 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "A", FractCoord([0.2, 0.7]))
 addsite!(unitcell, "B", FractCoord([0.8, 0.3]))
 addsite!(unitcell, "C", FractCoord([0.3, 0.2]))
@@ -51,7 +51,7 @@ report(p4gm)
 # with the group.
 
 latticevectors = [1 -0.5; 0 0.5*sqrt(3.0)]
-unitcell = make_unitcell(latticevectors; SiteType=String)
+unitcell = makeunitcell(latticevectors; SiteType=String)
 addsite!(unitcell, "A", FractCoord([0//1, 0//1]))
 addsite!(unitcell, "B", FractCoord([0//1, 1//2]))
 addsite!(unitcell, "C", FractCoord([1//2, 1//2]))
@@ -69,7 +69,7 @@ report(p6mm)
 # setting of Fd-3m is given with the cubic cell: the transformation is not unimodular.
 
 a1, a2, a3 = [0.0, 0.5, 0.5], [0.5, 0.0, 0.5], [0.5, 0.5, 0.0]
-unitcell = make_unitcell(hcat(a1, a2, a3); SiteType=String)
+unitcell = makeunitcell(hcat(a1, a2, a3); SiteType=String)
 addsite!(unitcell, "A", FractCoord([0//1, 0//1, 0//1]))
 addsite!(unitcell, "B", FractCoord([1//4, 1//4, 1//4]))
 lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])

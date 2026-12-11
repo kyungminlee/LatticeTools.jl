@@ -1,12 +1,5 @@
-#  extension of N {\displaystyle N} N by H {\displaystyle H} H).
-#  If any of these statements holds (and hence all of them hold, by their equivalence), we say G is the semidirect product of N and H, written
-#      G = N ⋊ H {\displaystyle G=N\rtimes H} {\displaystyle G=N\rtimes H} or G = H ⋉ N , {\displaystyle G=H\ltimes N,} {\displaystyle G=H\ltimes N,}
-#  or that G splits over N; one also says that G is a semidirect product of H acti
-
 export SymmorphicSymmetry
 export SymmorphicIrrepComponent
-# export ⋊, ⋉
-# export ⋊ˢ, ⋉ˢ
 export symmetry_product
 export group, group_order, group_multiplication_table,
        element, elements, element_name, element_names
@@ -109,23 +102,6 @@ function _symmorphic_element(
 end
 
 
-# """
-#     ⋊(normal::AbstractSymmetry, rest::AbstractSymmetry)
-
-# Return symmorphic symmetry `normal ⋊ rest`.
-# """
-# ⋊(normal::AbstractSymmetry, rest::AbstractSymmetry) = SymmorphicSymmetry(normal, rest)
-# ⋊ˢ(normal::AbstractSymmetry, rest::AbstractSymmetry) = SymmorphicSymmetry(normal, rest)
-
-
-# """
-#     ⋉(rest::AbstractSymmetry, normal::AbstractSymmetry)
-
-# Return symmorphic symmetry `normal ⋊ rest`.
-# """
-# ⋉(rest::AbstractSymmetry, normal::AbstractSymmetry) = SymmorphicSymmetry(normal, rest)
-# ⋉ˢ(rest::AbstractSymmetry, normal::AbstractSymmetry) = SymmorphicSymmetry(normal, rest)
-
 function Base.:(==)(lhs::SymmorphicSymmetry{S1, S2, E}, rhs::SymmorphicSymmetry{S1, S2, E}) where {S1, S2, E}
     return lhs.normal == rhs.normal && lhs.rest == rhs.rest
 end
@@ -179,6 +155,11 @@ function GroupTools.group_multiplication_table(sym::SymmorphicSymmetry)
     return generate_multiplication_table(vec(sym.elements); product=symmetry_product(sym))
 end
 
+function Base.show(io::IO, sym::SymmorphicSymmetry)
+    print(io, "SymmorphicSymmetry(order ", group_order(sym), ": ", sym.normal, " ⋊ ", sym.rest, ")")
+end
+
+
 Base.eltype(::SymmorphicSymmetry{S1, S2, E}) where {S1, S2, E} = E
 Base.valtype(::SymmorphicSymmetry{S1, S2, E}) where {S1, S2, E} = E
 Base.eltype(::Type{SymmorphicSymmetry{S1, S2, E}}) where {S1, S2, E} = E
@@ -212,13 +193,6 @@ element_names(sym::SymmorphicSymmetry) = sym.element_names
 Return the name of the `g`th element of the symmorphic symmetry.
 """
 element_name(sym::SymmorphicSymmetry, g...) = sym.element_names[g...]
-
-
-# character_table(sym::SymmorphicSymmetry) = sym.character_table
-# irreps(sym::SymmorphicSymmetry) = sym.irreps
-# irrep(sym::SymmorphicSymmetry, idx) = sym.irreps[idx]
-# num_irreps(sym::SymmorphicSymmetry) = length(sym.irreps)
-# irrep_dimension(sym::SymmorphicSymmetry, idx::Integer) = 1 # size(first(sym.irreps[idx]), 1)
 
 
 """

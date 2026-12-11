@@ -1,5 +1,5 @@
 """
-Irrep datbase module.
+Irrep database module.
 Provides irreducible representation data of point symmetries in three dimensions (and therefore two and one).
 """
 module IrrepDatabase
@@ -65,7 +65,9 @@ end
 
 function find_irrep(matrep::AbstractVector{<:AbstractMatrix{<:Integer}})
     group = FiniteGroup(generate_multiplication_table(matrep))
-    (irrep, ϕ) = IrrepDatabase.find(group)
+    found = IrrepDatabase.find(group)
+    isnothing(found) && throw(ArgumentError("the group of the matrix representation is not in the irrep database"))
+    (irrep, ϕ) = found
     matrep_new = matrep[ϕ]
     return (irrep, matrep_new, ϕ)
 end

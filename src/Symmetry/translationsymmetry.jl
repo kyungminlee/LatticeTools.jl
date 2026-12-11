@@ -149,7 +149,9 @@ struct FiniteTranslationSymmetry <: AbstractSymmetry{TranslationOperation{Int}}
         orthogonal_shape_matrix = hcat(
                     [group_order(group, g) * v
                         for (g, v) in zip(generators, eachcol(generator_translations))]...)
-        orthogonal_reduced_reciprocal_shape_matrix = LinearAlgebraX.invx(transpose(orthogonal_shape_matrix))
+        orthogonal_reduced_reciprocal_shape_matrix = Matrix{Rational{Int}}(
+            LinearAlgebraX.invx(transpose(orthogonal_shape_matrix))
+        )
 
         elements = [TranslationOperation(r) for r in coordinates]
 
@@ -197,8 +199,17 @@ struct FiniteTranslationSymmetry <: AbstractSymmetry{TranslationOperation{Int}}
     end
 end
 
+function Base.:(==)(lhs::FiniteTranslationSymmetry, rhs::FiniteTranslationSymmetry)
+    return lhs.hypercube == rhs.hypercube && lhs.elements == rhs.elements
+end
+
+"""
+    TranslationSymmetry(args...; kwargs...)
+
+Deprecated former name of [`FiniteTranslationSymmetry`](@ref).
+"""
 function TranslationSymmetry(args...; kwargs...)
-    @warn "TranslationSymmetry has been renamed to FiniteTranslationSymmetry." maxlog=1
+    Base.depwarn("`TranslationSymmetry` is deprecated, use `FiniteTranslationSymmetry` instead.", :TranslationSymmetry)
     return FiniteTranslationSymmetry(args...; kwargs...)
 end
 
@@ -314,6 +325,14 @@ function symmetry_canonize(sym::FiniteTranslationSymmetry)
         return SpaceOperation(arg.matrix, sym.hypercube.wrap(arg.translation)[2])
     end
     return canonize
+end
+
+
+function Base.show(io::IO, sym::FiniteTranslationSymmetry)
+    print(
+        io, "FiniteTranslationSymmetry(shape ", sym.hypercube.shape_matrix,
+        ", order ", group_order(sym), ")",
+    )
 end
 
 
@@ -535,206 +554,3 @@ function isbragg(
     fractional_momentum = tsym.fractional_momenta[tsym_irrep_index]
     return all(isbragg(fractional_momentum, t.displacement) for t in translations)
 end
-
-
-# """
-#     iscompatible(tsym, tsym_irrep_index, identity_translation)
-
-# Test whether the identity translation is compatible with the irreducible representation
-# of the translation symmetry. The identity translation is in units of the "generators" of the lattice,
-# i.e. orthogonal integer shape.
-# """
-# function iscompatible(tsym::FiniteTranslationSymmetry,
-#                       tsym_irrep_index::Integer,
-#                       identity_translation::AbstractVector{<:Integer})
-#                       #identity_translation::TranslationOperation{<:Integer})
-#     orthogonal_momentum = tsym.orthogonal_coordinates[tsym_irrep_index]
-#     orthogonal_shape = tsym.orthogonal_shape
-#     return isbragg(orthogonal_shape, orthogonal_momentum, identity_translation.displacement)
-# end
-
-# function iscompatible(tsym::FiniteTranslationSymmetry,
-#                       tsym_irrep_index::Integer,
-#                       identity_translations::AbstractVector{<:AbstractVector{<:Integer}})
-#                     #   identity_translations::AbstractVector{<:TranslationOperation{<:Integer}})
-#     orthogonal_shape = tsym.orthogonal_shape
-#     orthogonal_momentum = tsym.orthogonal_coordinates[tsym_irrep_index]
-#     return all(isbragg(orthogonal_shape, orthogonal_momentum, t.displacement)
-#                    for t in identity_translations)
-# end
-
-
-# function iscompatible(# lattice::Lattice,
-#                       tsym::FiniteTranslationSymmetry,
-#                       tsym_irrep_index::Integer,
-#                       identity_translation::AbstractVector{<:Integer})
-#     # !iscompatible(lattice, tsym) && return false
-#     orthogonal_momentum = tsym.orthogonal_coordinates[tsym_irrep_index]
-#     orthogonal_shape = tsym.orthogonal_shape
-#     return iscompatible(orthogonal_momentum, orthogonal_shape, identity_translation)
-# end
-
-
-# function iscompatible(# lattice::Lattice,
-#                       tsym::FiniteTranslationSymmetry,
-#                       tsym_irrep_index::Integer,
-#                       identity_translations::AbstractVector{<:AbstractVector{<:Integer}})
-#     orthogonal_momentum = tsym.orthogonal_coordinates[tsym_irrep_index]
-#     orthogonal_shape = tsym.orthogonal_shape
-#     return all(iscompatible(orthogonal_momentum, orthogonal_shape, t) for t in identity_translations)
-# end
-
-
-# function iscompatible(orthogonal_shape::AbstractVector{<:Integer},
-#                       orthogonal_momentum::AbstractVector{<:Integer},
-#                       identity_translation::TranslationOperation{<:Integer})
-#     value = Rational{Int}(0)
-#     for (n, i, j) in zip(orthogonal_shape, orthogonal_momentum, identity_translation.displacement)
-#         value += i * j // n
-#     end
-#     return mod(value, 1) == 0
-# end
-
-
-# """
-#     iscompatible(orthogonal_momentum, orthogonal_shape, identity_translations)
-
-# Test whether the given momentum is compatible with *all* the identity translations.
-# """
-# function iscompatible(orthogonal_shape::AbstractVector{<:Integer},
-#                       orthogonal_momentum::AbstractVector{<:Integer},
-#                       identity_translations::AbstractVector{<:TranslationOperation{<:Integer}})
-#     return all(iscompatible(orthogonal_shape, orthogonal_momentum, t) for t in identity_translations)
-# end
-
-
-
-# function generators(lattice::Lattice, tsym::FiniteTranslationSymmetry)
-#     if lattice.hypercube != tsym.hypercube
-#         throw(ArgumentError("lattice and translation symmetry not consistent"))
-#     end
-#     n_uc = length(lattice.hypercube.coordinates)
-#     n_orb = numsite(lattice.unitcell)
-#     dim = dimension(lattice)
-#     permutations = Permutation[]
-#     trans_ortho = zeros(Int, dim)
-#     for d in 1:dimension
-#         trans_ortho[:] = 0
-#         trans_ortho[d] = 1
-#         trans_coord = tsym.orthogonal_to_coordinate_map[trans_ortho]
-#         p = zeros(Int, n_uc * n_orb)
-#         for (site_index1, ((site_name1, uc_coord1), _)) in enumerate(lattice.supercell.sites)
-#             _, uc_coord2 = lattice.hypercube.wrap(uc_coord1 + trans_coord)
-#             site_index1 = getsiteindex(lattice.supercell, (site_name1, uc_coord1))
-#             site_index2 = getsiteindex(lattice.supercell, (site_name1, uc_coord2))
-#             p[site_index1] = site_index2
-#         end
-#         push!(permutations, Permutation(p))
-#     end
-#     return permutations
-# end
-
-
-
-
-    # function FiniteTranslationSymmetry(shape::Matrix{<:Integer}; tol::Real=Base.rtoldefault(Float64))
-    #     return FiniteTranslationSymmetry(orthogonalize(HypercubicLattice(shape)))
-    # end
-
-    # function FiniteTranslationSymmetry(lattice::Lattice; tol::Real=Base.rtoldefault(Float64))
-    #     return FiniteTranslationSymmetry(lattice.hypercube)
-    # end
-
-    # function FiniteTranslationSymmetry(hypercube::HypercubicLattice; tol::Real=Base.rtoldefault(Float64))
-    #     if dimension(hypercube) == 1
-    #         generator_translations = ones(Int, (1,1))
-    #         return FiniteTranslationSymmetry(hypercube, generator_translations; tol=tol)
-    #     elseif dimension(hypercube) == 2
-    #         generator_translations = decompose_lattice_2d(hypercube)
-    #         return FiniteTranslationSymmetry(hypercube, generator_translations; tol=tol)
-    #     else
-    #         error("Currenly only supports 1D and 2D")
-    #     end
-    # end
-
-
-    # function FiniteTranslationSymmetry(hypercube::HypercubicLattice,
-    #                              generator_translations::AbstractMatrix{<:Integer};
-    #                              tol::Real=Base.rtoldefault(Float64))
-
-    #     if MathExpr.determinant(generator_translations) != 1
-    #         throw(ArgumentError("generator translation is not unimodular"))
-    #     end
-
-    #     group = FiniteGroup(translation_group_multiplication_table(hypercube))
-    #     ord_group = group_order(group)
-
-    #     @assert isabelian(group)
-    #     @assert ord_group == length(hypercube.coordinates)
-
-    #     generators = Int[ hypercube.coordinate_indices[ hypercube.wrap(v)[2] ]
-    #                          for v in eachcol(generator_translations) ]
-
-    #     # BEGIN Orthogonal
-    #     orthogonal_shape = [group.period_lengths[g] for g in generators] # in "generator" coordinates
-    #     orthogonal_coordinates = vec([[x...] for x in Iterators.product([0:(d-1) for d in orthogonal_shape]...)])
-
-    #     @assert prod(orthogonal_shape) == ord_group
-    #     @assert length(orthogonal_coordinates) == ord_group
-
-    #     orthogonal_to_coordinate_map = Dict{Vector{Int}, Vector{Int}}()
-    #     coordinate_to_orthogonal_map = Dict{Vector{Int}, Vector{Int}}()
-
-    #     let ortho_latvec = generator_translations #hcat(hypercube.coordinates[generators]...)
-    #         for r_ortho in orthogonal_coordinates
-    #             _, r = hypercube.wrap(ortho_latvec * r_ortho)
-    #             orthogonal_to_coordinate_map[r_ortho] = r
-    #             coordinate_to_orthogonal_map[r] = r_ortho
-    #         end
-    #     end
-    #     orthogonal_shape_matrix = hcat(
-    #                 [group_order(group, g) * v
-    #                     for (g, v) in zip(generators, eachcol(generator_translations))]...
-    #             )
-    #     orthogonal_reduced_reciprocal_shape_matrix = MathExpr.inverse(transpose(orthogonal_shape_matrix))
-    #     # END Orthogonal
-
-    #     elements = [TranslationOperation(orthogonal_to_coordinate_map[r_ortho])
-    #                     for r_ortho in orthogonal_coordinates]
-
-    #     @assert hypercube.coordinates == [t.displacement for t in elements] "Remove this when hypercube coordinates convention is fixed"
-
-    #     fractional_momenta = let modunit = x -> mod(x, 1)
-    #         [modunit.( orthogonal_reduced_reciprocal_shape_matrix * orthogonal_integer_momentum )
-    #              for orthogonal_integer_momentum in orthogonal_coordinates]
-    #     end
-
-    #     # each element of an abelian group is a conjugacy class
-    #     element_names = ["$(orthogonal_to_coordinate_map[t])" for t in orthogonal_coordinates]
-    #     conjugacy_classes = [[i] for (i,x) in enumerate(element_names)]
-
-    #     momentum(oc::AbstractVector{<:Integer}) = [2π * x / d for (x, d) in zip(oc, orthogonal_shape)]
-    #     character_table = ComplexF64[cis(-LinearAlgebra.dot(momentum(kd), t))
-    #                                  for kd in orthogonal_coordinates,
-    #                                       t in orthogonal_coordinates]
-
-    #     character_table = cleanup_number(character_table, tol)
-
-    #     # each element forms a conjugacy class
-    #     irreps = Vector{Matrix{ComplexF64}}[]
-    #     for (idx_rep, momentum) in enumerate(orthogonal_coordinates)
-    #         matrices = Matrix{ComplexF64}[]
-    #         for (idx_elem, orthogonal_translation) in enumerate(orthogonal_coordinates)
-    #             push!(matrices, character_table[idx_rep, idx_elem] * ones(ComplexF64, 1, 1))
-    #         end
-    #         push!(irreps, matrices)
-    #     end
-
-    #     return new(hypercube, elements, group, generators,
-    #                conjugacy_classes, character_table, irreps, element_names,
-    #                generator_translations,
-    #                orthogonal_shape, orthogonal_coordinates,
-    #                orthogonal_to_coordinate_map, coordinate_to_orthogonal_map,
-    #                orthogonal_shape_matrix, orthogonal_reduced_reciprocal_shape_matrix,
-    #                fractional_momenta)
-    # end

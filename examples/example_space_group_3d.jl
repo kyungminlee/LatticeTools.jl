@@ -42,7 +42,7 @@ end
 
 # primitive lattice vectors of the fcc lattice (columns), in units of the cubic cell
 A = [0 1 1; 1 0 1; 1 1 0] .// 2
-unitcell = make_unitcell(Float64.(A); SiteType=String)
+unitcell = makeunitcell(Float64.(A); SiteType=String)
 addsite!(unitcell, "C1", FractCoord([0.0, 0.0, 0.0]))
 addsite!(unitcell, "C2", FractCoord([0.25, 0.25, 0.25]))
 lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
@@ -62,7 +62,7 @@ report(diamond)
 
 # ## Hexagonal close-packed
 
-unitcell = make_unitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
+unitcell = makeunitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
 addsite!(unitcell, "A", FractCoord([1/3, 2/3, 1/4]))
 addsite!(unitcell, "B", FractCoord([2/3, 1/3, 3/4]))
 lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
@@ -79,7 +79,7 @@ report(hcp)
 # ## P2_13
 
 x = 0.1
-unitcell = make_unitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
+unitcell = makeunitcell([1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0]; SiteType=String)
 addsite!(unitcell, "S1", FractCoord([x, x, x]))
 addsite!(unitcell, "S2", FractCoord([0.5 - x, 1 - x, x + 0.5]))
 addsite!(unitcell, "S3", FractCoord([1 - x, x + 0.5, 0.5 - x]))

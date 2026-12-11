@@ -1,5 +1,6 @@
 using Test
 using LatticeTools
+using GroupTools: group_isomorphism, ishomomorphic
 
 
 @testset "irrep" begin

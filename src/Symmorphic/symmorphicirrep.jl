@@ -24,7 +24,6 @@ struct SymmorphicIrrepComponent{S1<:SymmetryOrEmbedding, S2<:SymmetryOrEmbedding
     # Arguments
     * `normal::IrrepComponent{S1}`
     * `rest::IrrepComponent{S2}`
-    )
     """
     function SymmorphicIrrepComponent(
         normal::IrrepComponent{S1},
@@ -39,8 +38,11 @@ struct SymmorphicIrrepComponent{S1<:SymmetryOrEmbedding, S2<:SymmetryOrEmbedding
         return new{S1, S2}(normal, rest)
     end
 
-    """
+    @doc """
         SymmorphicIrrepComponent(normal, rest)
+
+    Construct a `SymmorphicIrrepComponent` of the irrep components `normal` and `rest` of
+    symmetry embeddings.
 
     # Arguments
     * `normal::IrrepComponent{SymmetryEmbedding{S1}}`
@@ -59,6 +61,15 @@ struct SymmorphicIrrepComponent{S1<:SymmetryOrEmbedding, S2<:SymmetryOrEmbedding
         return new{SymmetryEmbedding{S1}, SymmetryEmbedding{S2}}(normal, rest)
     end
 end
+
+function Base.show(io::IO, arg::SymmorphicIrrepComponent)
+    print(
+        io, "SymmorphicIrrepComponent(order ", group_order(arg),
+        ", normal irrep ", arg.normal.irrep_index, " component ", arg.normal.irrep_component,
+        ", rest irrep ", arg.rest.irrep_index, " component ", arg.rest.irrep_component, ")",
+    )
+end
+
 
 """
     group_order(arg::SymmorphicIrrepComponent)

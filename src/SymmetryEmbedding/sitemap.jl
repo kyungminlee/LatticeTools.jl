@@ -1,5 +1,4 @@
 export findsitemap
-export findorbitalmap
 
 
 """

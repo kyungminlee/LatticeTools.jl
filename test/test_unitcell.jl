@@ -30,6 +30,17 @@ using LatticeTools
         @test uc1 == uc2
         @test uc1 != uc3
         @test uc1 != uc4
+
+        # orbitals take part in the comparison
+        uc5 = makeunitcell([2.0 0.0; 1.0 2.0]; SiteType=String)
+        uc6 = makeunitcell([2.0 0.0; 1.0 2.0]; SiteType=String)
+        addsite!(uc5, "A", FractCoord([0, 0], [0.0, 0.0]))
+        addsite!(uc6, "A", FractCoord([0, 0], [0.0, 0.0]))
+        @test uc5 == uc6
+        addorbital!(uc5, "s", "A")
+        @test uc5 != uc6
+        addorbital!(uc6, "s", "A")
+        @test uc5 == uc6
     end
 
     @testset "AngledLatticeVectors" begin

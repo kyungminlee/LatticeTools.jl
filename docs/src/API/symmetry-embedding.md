@@ -3,6 +3,8 @@
 ## SitePermutation
 
 ```@docs
+AbstractSymmetryOperationEmbedding
+AbstractSpaceSymmetryOperationEmbedding
 SitePermutation
 ```
 
@@ -17,6 +19,7 @@ isidentity(::SitePermutation)
 ## SymmetryEmbedding
 
 ```@docs
+AbstractSymmetryEmbedding
 SymmetryEmbedding
 ```
 

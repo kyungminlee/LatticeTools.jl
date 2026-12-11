@@ -39,5 +39,6 @@ group_order(::SymmorphicIrrepComponent)
 get_irrep_components(::SymmorphicSymmetry)
 get_irrep_components(::SymmorphicSymmetryEmbedding)
 get_irrep_iterator(::SymmorphicIrrepComponent)
+make_product_irrep
 irrep_name(::SymmorphicIrrepComponent)
 ```

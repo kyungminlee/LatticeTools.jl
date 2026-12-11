@@ -1,6 +1,6 @@
 using Test
 using LatticeTools
-using GroupTools
+using GroupTools: GroupTools, Permutation, generate_subgroup, isabelian
 
 using LinearAlgebra
 using YAML
@@ -416,4 +416,9 @@ end
         end
     end
     @test total == 16 * 48
+end
+
+@testset "TranslationSymmetry (deprecated name)" begin
+    tsym = @test_deprecated TranslationSymmetry([3 0; 0 3])
+    @test tsym == FiniteTranslationSymmetry([3 0; 0 3])
 end

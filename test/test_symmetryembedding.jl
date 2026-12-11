@@ -91,7 +91,8 @@ using LinearAlgebra
             @test iscompatible(tsymbed, 4, psymbed)
 
             @test_throws ArgumentError embed(lattice, PointOperation([1 -1; 1 1])) # lattice not invariant under operation
-            embed(make_lattice(unitcell, [1 0; 0 1]), psym) # lattice too small for faithful psym. Only a warning
+            # lattice too small for faithful psym. Only a warning
+            @test_logs (:warn, r"too small") embed(make_lattice(unitcell, [1 0; 0 1]), psym)
 
             let lattice_large = make_lattice(unitcell, [4 0; 0 4])
                 tsymbed_large = translation_symmetry_embedding(lattice_large)
@@ -131,8 +132,8 @@ using LinearAlgebra
         # lattice too small for faithful embedding
         kagome = make_kagome_lattice([1 0; 0 1])
         tsym_embed = embed(kagome.lattice, kagome.translation_symmetry)
-        psymbed = embed(kagome.lattice, kagome.point_symmetry)
-        ssymbed = embed(kagome.lattice, SymmorphicSymmetry(kagome.translation_symmetry, kagome.point_symmetry))
+        psymbed = @test_logs (:warn, r"too small") embed(kagome.lattice, kagome.point_symmetry)
+        ssymbed = @test_logs (:warn, r"too small") embed(kagome.lattice, SymmorphicSymmetry(kagome.translation_symmetry, kagome.point_symmetry))
 
         kagome = make_kagome_lattice([2 0; 0 2])
         tsym_embed = embed(kagome.lattice, kagome.translation_symmetry)

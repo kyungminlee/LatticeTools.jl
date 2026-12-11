@@ -15,8 +15,9 @@ import LinearAlgebraX
 Represent a hypercubic (Bravais) lattice.
 
 # Fields
-* `shape_matrix`: a matrix whose columns are the lattice vectors of the
-* `inverse_shape_matrix`: `(shape_matrix)`
+* `shape_matrix`: an integer matrix whose columns are the lattice vectors of the
+  superlattice, in units of the lattice vectors of the underlying Bravais lattice
+* `inverse_shape_matrix`: inverse of `shape_matrix`
 * `wrap`: periodic wrapping function which takes an integer array, and maps it onto a
   site in the Bravais lattice. Analogous to `fldmod`.
 """
@@ -29,7 +30,8 @@ struct Hypercube
         LinearAlgebra.checksquare(shape_matrix)
         det = LinearAlgebraX.detx(shape_matrix) # does not check whether shape_matrix is square
         iszero(det) && throw(ArgumentError("scale matrix null"))
-        inverse_shape_matrix = LinearAlgebraX.invx(shape_matrix)
+        # `invx` returns `Rational{BigInt}`; `wrap` captures this matrix, so convert it here.
+        inverse_shape_matrix = Matrix{Rational{Int}}(LinearAlgebraX.invx(shape_matrix))
         function wrap(r::AbstractArray{<:Integer}, mode::RoundingMode=RoundDown)
             rnd = (x) -> round(Int, x, mode)
             R = rnd.(inverse_shape_matrix * r)
@@ -55,6 +57,11 @@ dimension(cube::Hypercube) = size(cube.shape_matrix, 1)
 Return the signed volume of the hypercube, defined by the determinant of the shape.
 """
 volume(cube::Hypercube) = LinearAlgebraX.detx(cube.shape_matrix)
+
+
+function Base.show(io::IO, cube::Hypercube)
+    print(io, "Hypercube(shape ", cube.shape_matrix, ")")
+end
 
 
 function Base.:(==)(lhs::Hypercube, rhs::Hypercube)
@@ -161,12 +168,12 @@ Find translation generators of an Hypercube.
 function find_generators_2d(cube::Hypercube)
     dimension(cube) != 2 && throw(ArgumentError("shape matrix should be 2x2"))
 
-    cubevolume = abs(volume(cube))
-    allowed_pairs = [[1,0]]
-    append!(
-        allowed_pairs,
-        [x, y] for y in 1:cubevolume, x in 0:cubevolume if gcd(x,y) == 1
-    )
+    cubevolume = Int(abs(volume(cube)))
+    # generated lazily: the search below usually succeeds after a few pairs
+    allowed_pairs = Iterators.flatten((
+        ([1,0],),
+        ([x, y] for y in 1:cubevolume, x in 0:cubevolume if gcd(x,y) == 1),
+    ))
 
     function make_loop(t::Vector{Int})
         axis = Vector{Int}[zero(t)]
