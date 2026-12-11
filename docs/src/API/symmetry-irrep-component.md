@@ -14,6 +14,7 @@ IrrepComponent
 group_order(::IrrepComponent)
 get_irrep_components(::Union{AbstractSymmetryEmbedding, AbstractSymmetry})
 get_irrep_iterator(::IrrepComponent)
+irrep_name(::IrrepComponent{<:Union{PointSymmetry, SymmetryEmbedding{PointSymmetry}}})
 ```
 
 ## Little Group
@@ -38,4 +39,5 @@ group_order(::SymmorphicIrrepComponent)
 get_irrep_components(::SymmorphicSymmetry)
 get_irrep_components(::SymmorphicSymmetryEmbedding)
 get_irrep_iterator(::SymmorphicIrrepComponent)
+irrep_name(::SymmorphicIrrepComponent)
 ```

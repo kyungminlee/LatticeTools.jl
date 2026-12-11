@@ -130,3 +130,23 @@ end
 
 _symmorphic_canonize(sym::FiniteTranslationSymmetry) = symmetry_canonize(sym)
 _symmorphic_canonize(sym) = identity
+
+
+irrep_name(symbed::SymmetryEmbedding{PointSymmetry}, irrep_index::Integer) = irrep_name(symbed.symmetry, irrep_index)
+
+"""
+    irrep_name(ic::IrrepComponent)
+
+Return the Mulliken symbol of the irrep of the point symmetry. See [`mulliken_symbol`](@ref).
+"""
+function irrep_name(ic::IrrepComponent{<:Union{PointSymmetry, SymmetryEmbedding{PointSymmetry}}})
+    return irrep_name(ic.symmetry, ic.irrep_index)
+end
+
+"""
+    irrep_name(sic::SymmorphicIrrepComponent)
+
+Return the Mulliken symbol of the irrep of the little point symmetry (`sic.rest`), for the
+point operations about the origin. See [`mulliken_symbol`](@ref).
+"""
+irrep_name(sic::SymmorphicIrrepComponent) = irrep_name(sic.rest)

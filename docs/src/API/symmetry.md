@@ -88,6 +88,9 @@ num_irreps(::PointSymmetry)
 numirreps(::PointSymmetry)
 irrepcount(::PointSymmetry)
 irrep_dimension(::PointSymmetry, ::Integer)
+irrep_name(::PointSymmetry, ::Integer)
+irrep_names(::PointSymmetry)
+mulliken_symbol
 ```
 
 ### Projection to Subspace

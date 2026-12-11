@@ -14,6 +14,7 @@ include("test_directproductoperation.jl")
 
 include("test_translationsymmetry.jl")
 include("test_pointsymmetry.jl")
+include("test_mulliken.jl")
 
 include("test_irrep.jl")
 include("test_irrepdatabase.jl")
@@ -26,5 +27,6 @@ include("test_compatibility.jl")
 
 include("test_symmorphic.jl")
 include("test_spacesymmetry.jl")
+include("test_spaceirrepname.jl")
 
 include("test_momentumpath.jl")

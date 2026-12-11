@@ -1,5 +1,19 @@
 # News
 
+## 0.13.1
+
+* Standard names of the irreducible representations.
+  `irrep_name(psym, i)` and `irrep_names(psym)` return the Mulliken symbols (`A₁g`, `B₂`,
+  `E′`, `¹E₁u`, `T₂g`, ...) of the irreps of a `PointSymmetry`, with the conventions of
+  the tables of the Bilbao Crystallographic Server. `mulliken_symbol(matrices, characters)`
+  does the same for any crystallographic point group given by integer matrices.
+* `irrep_name(ssym, irrep)` and `irrep_name(component)` name an irrep of the little group
+  of a `SpaceSymmetry` by the Mulliken symbol of the corresponding irrep of the little
+  co-group, for the point operations about `symmetry_center(ssym)`. Where there is no such
+  correspondence (zone boundary of a nonsymmorphic group), the name is `#n`.
+  `irrep_name` also accepts `IrrepComponent` of a point symmetry and
+  `SymmorphicIrrepComponent`.
+
 ## 0.13.0
 
 ### New features

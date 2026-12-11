@@ -26,12 +26,12 @@ println("inversion as a site permutation: ", element(ssymbed, 1, 2).permutation.
 println()
 
 # irreducible representations of the little group at each momentum
-println("momentum   little co-group   dimensions of the irreps")
+println("momentum   little co-group   irreps")
 for ik in 1:group_order(tsym)
     k = tsym.fractional_momenta[ik]
     little = little_cogroup_elements(ssym, ik)
-    dims = irrep_dimension.(little_irreps(ssym, ik))
-    println(rpad(string(k[1]), 11), rpad(join(element_names(ssym)[1, little], "; "), 18), dims)
+    names = [irrep_name(ssym, irrep) for irrep in little_irreps(ssym, ik)]
+    println(rpad(string(k[1]), 11), rpad(join(element_names(ssym)[1, little], "; "), 18), join(names, " "))
 end
 println()
 

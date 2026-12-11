@@ -1,5 +1,6 @@
 export SpaceIrrep
 export irrep_dimension
+export symmetry_center
 
 
 """
@@ -308,3 +309,126 @@ function _irrep_iterator_output(symbed::SpaceSymmetryEmbedding)
     lookup = Dict(zip(symbed.symmetry.elements, symbed.elements))
     return op -> lookup[op]
 end
+
+
+# Solve (1 - M) c = τ (mod 1) for all the pairs (M, τ): the points c which are left invariant,
+# up to a lattice translation, by every operation. Free components of c are set to zero.
+function _symmetry_centers(
+    matrices::AbstractVector{<:AbstractMatrix{<:Integer}},
+    translations::AbstractVector{<:AbstractVector{<:Rational}},
+)
+    d = length(first(translations))
+    A = vcat([LinearAlgebra.I - Matrix{Int}(m) for m in matrices]...)
+    b = Vector{Rational{Int}}(vcat(translations...))
+    nrows = size(A, 1)
+    # row echelon form, by unimodular row operations
+    pivots = Tuple{Int, Int}[]
+    r = 1
+    for col in 1:d
+        r > nrows && break
+        while true
+            rows = [i for i in r:nrows if A[i, col] != 0]
+            isempty(rows) && break
+            p = rows[argmin([abs(A[i, col]) for i in rows])]
+            A[r, :], A[p, :] = A[p, :], A[r, :]
+            b[r], b[p] = b[p], b[r]
+            length(rows) == 1 && break
+            for i in (r+1):nrows
+                q = fld(A[i, col], A[r, col])
+                A[i, :] -= q * A[r, :]
+                b[i] -= q * b[r]
+            end
+        end
+        if A[r, col] != 0
+            push!(pivots, (r, col))
+            r += 1
+        end
+    end
+    all(isinteger, b[r:end]) || return Vector{Rational{Int}}[]
+
+    solutions = Vector{Rational{Int}}[]
+    function substitute(ipivot::Int, c::Vector{Rational{Int}})
+        if ipivot == 0
+            push!(solutions, c)
+            return
+        end
+        (row, col) = pivots[ipivot]
+        h = A[row, col]
+        rhs = b[row] - sum(A[row, j] * c[j] for j in (col+1):d; init=0//1)
+        for n in 0:(abs(h)-1)
+            c2 = copy(c)
+            c2[col] = mod((rhs + n) // h, 1)
+            substitute(ipivot - 1, c2)
+        end
+    end
+    substitute(length(pivots), zeros(Rational{Int}, d))
+    return sort!(unique!(solutions))
+end
+
+
+"""
+    symmetry_center(sym::SpaceSymmetry)
+
+Return a point, in units of the lattice vectors, which every operation of the space symmetry
+leaves invariant up to a lattice translation, or `nothing` if there is none (nonsymmorphic).
+When there are several (e.g. the corner and the centre of the unit cell of the square
+lattice), the lexicographically smallest one within the unit cell is returned.
+"""
+function symmetry_center(sym::SpaceSymmetry)
+    centers = _symmetry_centers(
+        [rep.matrix for rep in sym.representatives],
+        [Vector{Rational{Int}}(rep.translation) for rep in sym.representatives],
+    )
+    return isempty(centers) ? nothing : first(centers)
+end
+symmetry_center(sym::SpaceSymmetryEmbedding) = symmetry_center(sym.symmetry)
+
+
+"""
+    irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep)
+
+Return the name of the irrep of the little group of a momentum `k`.
+
+When the irrep is, up to phase factors, an irrep `Γ` of the little co-group (a point group),
+the name is the Mulliken symbol of `Γ` (see [`mulliken_symbol`](@ref)), e.g. `"A₁"`, `"B₂u"`,
+`"E"`. The irrep `D` of the little group and `Γ` are related by
+
+    D({M|τ}) = cis(-2π k⋅t) Γ(M),    t = τ - (1 - M) c
+
+where `c` is the centre of the point operations, [`symmetry_center`](@ref), or the origin
+when there is none. That is, `Γ(M)` represents the point operation `M` about `c`. This is
+always possible when the space group is symmorphic, or when the momentum is inside the
+Brillouin zone. Note that the name of an irrep at the Brillouin zone boundary depends on
+which of the centres is taken as `c`.
+
+Otherwise (momentum at the Brillouin zone boundary of a nonsymmorphic space group, with the
+operations of the little group combined such that no such `Γ` exists), the name is `"#n"`,
+where `n` is the position of the irrep in [`little_irreps`](@ref).
+"""
+function irrep_name(sym::SpaceSymmetry, irrep::SpaceIrrep)
+    k = sym.normal.fractional_momenta[irrep.momentum_index]
+    reps = sym.representatives[irrep.little_cogroup]
+    c = something(symmetry_center(sym), zeros(Rational{Int}, length(k)))
+    shifts = [rep.translation - (LinearAlgebra.I - rep.matrix) * c for rep in reps]
+    umklapps = [k - transpose(rep.matrix) * k for rep in reps]
+    if all(isinteger(LinearAlgebra.dot(g, t)) for g in umklapps, t in shifts)
+        characters = [
+            cispi(2 * Float64(LinearAlgebra.dot(k, t))) * x
+            for (t, x) in zip(shifts, irrep.characters)
+        ]
+        return mulliken_symbol([rep.matrix for rep in reps], characters)
+    end
+    irreps = little_irreps(sym, irrep.momentum_index; complete=false)
+    n = findfirst(r -> isapprox(r.characters, irrep.characters; atol=1E-8), irreps)
+    isnothing(n) && throw(ArgumentError("irrep is not an irrep of the little group of the space symmetry"))
+    return "#$n"
+end
+irrep_name(sym::SpaceSymmetryEmbedding, irrep::SpaceIrrep) = irrep_name(sym.symmetry, irrep)
+
+
+"""
+    irrep_name(sic::SpaceIrrepComponent)
+
+Return the name of the irrep of the little group. See [`irrep_name(::SpaceSymmetry, ::SpaceIrrep)`](@ref).
+"""
+irrep_name(sic::SpaceIrrepComponent) = irrep_name(sic.symmetry, sic.irrep)

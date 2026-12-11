@@ -30,8 +30,10 @@ function report(ssym::SpaceSymmetry; complete=true)
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        dims = irrep_dimension.(little_irreps(ssym, ik; complete=complete))
-        println("  k = (", rpad(join(string.(k), ", ") * ")", 20), " little co-group of order ", rpad(length(little), 3), " irreps of dimension ", dims, "  (", weight, " in the star)")
+        irreps = little_irreps(ssym, ik; complete=complete)
+        dims = irrep_dimension.(irreps)
+        names = [irrep_name(ssym, irrep) for irrep in irreps]
+        println("  k = (", rpad(join(string.(k), ", ") * ")", 20), " little co-group of order ", rpad(length(little), 3), " irreps ", join(names, " "), " of dimension ", dims, "  (", weight, " in the star)")
     end
     println()
 end

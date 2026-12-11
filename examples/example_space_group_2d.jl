@@ -12,12 +12,14 @@ function report(ssym::SpaceSymmetry)
     println("  order of the group: ", group_order(tsym), " translations x ", length(representatives(ssym)), " representatives")
     println("  symmorphic in this setting: ", issymmorphic(ssym))
     println("  representatives: ", join(element_names(ssym)[1, :], "; "))
-    println("  momentum       size of the little co-group, dimensions of the irreps")
+    println("  momentum       size of the little co-group, irreps")
     irreducible = irreducible_momenta(ssym)
     for (k, ik, weight) in zip(irreducible.momenta, irreducible.indices, irreducible.weights)
         little = little_cogroup_elements(ssym, ik)
-        dims = irrep_dimension.(little_irreps(ssym, ik))
-        println("  ", rpad(join(string.(k), ", "), 15), rpad(length(little), 4), dims, "   (", weight, " in the star)")
+        ## Mulliken symbols of the irreps of the little co-group, for the point operations about
+        ## the centre of the symmetry. `#n` when there is no such correspondence.
+        names = [irrep_name(ssym, irrep) for irrep in little_irreps(ssym, ik)]
+        println("  ", rpad(join(string.(k), ", "), 15), rpad(length(little), 4), join(names, " "), "   (", weight, " in the star)")
     end
     println()
 end
