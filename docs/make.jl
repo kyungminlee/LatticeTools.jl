@@ -14,6 +14,9 @@ for filename in [
     "example_little_symmetry_kspace_honeycomb.jl",
     "example_point_group_4mm.jl",
     "example_point_group_elements.jl",
+    "example_space_group_1d.jl",
+    "example_space_group_2d.jl",
+    "example_space_group_3d.jl",
 ]
     example = joinpath(example_directory, filename)
     Literate.markdown(example, output_directory)
@@ -46,6 +49,9 @@ makedocs(
             "Honeycomb Lattice" => "generated/example_honeycomb_symmetry.md",
             "Honeycomb Lattice in k-space" => "generated/example_little_symmetry_kspace_honeycomb.md",
             "Kagome Lattice" => "generated/example_kagome_symmetry.md",
+            "Space Group in 1D" => "generated/example_space_group_1d.md",
+            "Space Groups in 2D" => "generated/example_space_group_2d.md",
+            "Space Groups in 3D" => "generated/example_space_group_3d.md",
         ],
         "API Reference" => [
             "Basic" => "API/basic.md",
@@ -53,6 +59,7 @@ makedocs(
             "Symmetry" => "API/symmetry.md",
             "Symmetry Embedding" => "API/symmetry-embedding.md",
             "Symmetry Irrep Component" => "API/symmetry-irrep-component.md",
+            "Space Symmetry" => "API/space-symmetry.md",
         ]
     ]
 )

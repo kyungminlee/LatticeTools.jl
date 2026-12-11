@@ -1,5 +1,35 @@
 # News
 
+## 0.13.0
+
+### New features
+
+* `SpaceSymmetry`: a general space group of a finite periodic cluster, made of the
+  lattice translations and one representative `{M|τ}` for each element of the point
+  group. The representatives may have fractional translations: screw axes, glide planes,
+  and point operations about a centre other than the origin. Constructed from generators,
+  `SpaceSymmetry(tsym, [SpaceOperation(...), ...])`, from a `PointSymmetry`, or from a
+  `SymmorphicSymmetry`. With `representatives`, `issymmorphic`, `elements`,
+  `symmetry_product`, `group`, `generator_elements` and `iscompatible`.
+* `embed(lattice, ::SpaceSymmetry)` returns a `SpaceSymmetryEmbedding` (the operations as
+  site permutations). `embed(lattice, ::SpaceOperation)` and `findsitemap` accept
+  operations with fractional translations.
+* `little_cogroup_elements` and `little_irreps`: irreducible representations of the
+  little group at each momentum, of any dimension, with exact phases. They are induced
+  from one-dimensional representations of subgroups of the little group. Irreps which
+  are not of this kind (for example at the R point of P2₁3) are not supported;
+  `little_irreps` throws for such a momentum unless `complete=false`.
+* `get_irrep_components(::SpaceSymmetry)` and `get_irrep_iterator(::SpaceIrrepComponent)`:
+  the operations and amplitudes of the projector to each row of each irrep, in the same
+  form as for the other irrep components.
+* `monkhorst_pack`: Monkhorst-Pack and Γ-centred momentum grids.
+  `irreducible_momenta`: the momenta of a grid, or of the cluster of a `SpaceSymmetry`,
+  which are not related by the symmetry (optionally with time reversal), with their
+  weights.
+* `symmetry_product` of a symmetry accepts operations of different types.
+* Examples `example_space_group_1d.jl`, `example_space_group_2d.jl` and
+  `example_space_group_3d.jl`.
+
 ## 0.12.0
 
 ### Breaking changes

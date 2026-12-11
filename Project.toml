@@ -1,7 +1,7 @@
 name = "LatticeTools"
 uuid = "8a267902-5e0e-44c3-8ef8-9b2b5c352816"
 authors = ["Kyungmin Lee"]
-version = "0.12.0"
+version = "0.13.0"
 
 [deps]
 GroupTools = "fdaa9585-3dec-4727-b9cf-4a8cf08d7ff9"
