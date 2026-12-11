@@ -22,14 +22,14 @@ addsite!(unitcell, &quot;A&quot;, FractCoord([x, x + 0.5]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([1 - x, 0.5 - x]))
 addsite!(unitcell, &quot;C&quot;, FractCoord([0.5 - x, x]))
 addsite!(unitcell, &quot;D&quot;, FractCoord([x + 0.5, 1 - x]))
-lattice = make_lattice(unitcell, [4 0; 0 4])
+lattice = makelattice(unitcell, [4 0; 0 4])
 tsym = FiniteTranslationSymmetry(lattice)
 
 rotation = PointOperation([0 -1; 1 0])                     # fourfold axis at the origin
 glide = SpaceOperation([-1 0; 0 1], [1//2, 1//2])          # (x, y) -&gt; (-x + 1/2, y + 1/2)
 p4gm = SpaceSymmetry(tsym, [rotation, glide])
 
-println(&quot;Shastry-Sutherland lattice, p4gm, &quot;, numsite(lattice.supercell), &quot; sites&quot;)
+println(&quot;Shastry-Sutherland lattice, p4gm, &quot;, numsites(lattice.supercell), &quot; sites&quot;)
 report(p4gm)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Shastry-Sutherland lattice, p4gm, 64 sites
   order of the group: 16 translations x 8 representatives
   symmorphic in this setting: false
@@ -47,11 +47,11 @@ psym = PointSymmetryDatabase.find2d(&quot;6mm&quot;)</code></pre><pre class="doc
 addsite!(unitcell, &quot;A&quot;, FractCoord([0.5, 0.0]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([0.5, 0.5]))
 addsite!(unitcell, &quot;C&quot;, FractCoord([0.0, 0.5]))
-lattice = make_lattice(unitcell, [4 -2; 2 2])              # twelve unit cells
+lattice = makelattice(unitcell, [4 -2; 2 2])              # twelve unit cells
 tsym = FiniteTranslationSymmetry(lattice)
 p6mm = SpaceSymmetry(tsym, psym)
 
-println(&quot;kagome lattice, p6mm, sixfold axis at the origin, &quot;, numsite(lattice.supercell), &quot; sites&quot;)
+println(&quot;kagome lattice, p6mm, sixfold axis at the origin, &quot;, numsites(lattice.supercell), &quot; sites&quot;)
 report(p6mm)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">kagome lattice, p6mm, sixfold axis at the origin, 36 sites
   order of the group: 12 translations x 12 representatives
   symmorphic in this setting: true
@@ -64,7 +64,7 @@ report(p6mm)</code></pre><pre class="documenter-example-output"><code class="noh
 addsite!(unitcell_shifted, &quot;A&quot;, FractCoord([0.0, 0.0]))
 addsite!(unitcell_shifted, &quot;B&quot;, FractCoord([0.0, 0.5]))
 addsite!(unitcell_shifted, &quot;C&quot;, FractCoord([0.5, 0.5]))
-lattice_shifted = make_lattice(unitcell_shifted, [4 -2; 2 2])
+lattice_shifted = makelattice(unitcell_shifted, [4 -2; 2 2])
 c = [1//2, 0//1]
 generators = [SpaceOperation(g.matrix, c - g.matrix * c) for g in generator_elements(psym)]
 p6mm_shifted = SpaceSymmetry(tsym, generators)
@@ -83,4 +83,4 @@ println(&quot;  compatible with the original lattice: &quot;, iscompatible(latti
   1//2, 0//1     4   B₁ A₁ B₂ A₂   (3 in the star)
 
   compatible with the shifted lattice : true
-  compatible with the original lattice: false</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_1d/">« Space Group in 1D</a><a class="docs-footer-nextpage" href="../example_space_group_3d/">Space Groups in 3D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 18:27">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  compatible with the original lattice: false</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_1d/">« Space Group in 1D</a><a class="docs-footer-nextpage" href="../example_space_group_3d/">Space Groups in 3D »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 19:51">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

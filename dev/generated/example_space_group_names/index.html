@@ -21,7 +21,7 @@ addsite!(unitcell, &quot;A&quot;, FractCoord([0.2, 0.7]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([0.8, 0.3]))
 addsite!(unitcell, &quot;C&quot;, FractCoord([0.3, 0.2]))
 addsite!(unitcell, &quot;D&quot;, FractCoord([0.7, 0.8]))
-lattice = make_lattice(unitcell, [4 0; 0 4])
+lattice = makelattice(unitcell, [4 0; 0 4])
 tsym = FiniteTranslationSymmetry(lattice)
 p4gm = SpaceSymmetry(tsym, [PointOperation([0 -1; 1 0]), SpaceOperation([-1 0; 0 1], [1//2, 1//2])])
 println(&quot;Shastry-Sutherland lattice&quot;)
@@ -40,7 +40,7 @@ unitcell = makeunitcell(latticevectors; SiteType=String)
 addsite!(unitcell, &quot;A&quot;, FractCoord([0//1, 0//1]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([0//1, 1//2]))
 addsite!(unitcell, &quot;C&quot;, FractCoord([1//2, 1//2]))
-lattice = make_lattice(unitcell, [6 0; 0 6])
+lattice = makelattice(unitcell, [6 0; 0 6])
 tsym = FiniteTranslationSymmetry(lattice)
 c = [1//2, 0//1]
 psym = PointSymmetryDatabase.find2d(&quot;6mm&quot;)
@@ -61,7 +61,7 @@ report(p6mm)</code></pre><pre class="documenter-example-output"><code class="noh
 unitcell = makeunitcell(hcat(a1, a2, a3); SiteType=String)
 addsite!(unitcell, &quot;A&quot;, FractCoord([0//1, 0//1, 0//1]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([1//4, 1//4, 1//4]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">FiniteTranslationSymmetry(shape [2 0 0; 0 2 0; 0 0 2], order 8)</code></pre><p>operations given in the cubic axes, converted to the primitive ones</p><pre><code class="language-julia hljs">cubic_to_primitive = inv(Rational{Int}.([0 1 1; 1 0 1; 1 1 0] .// 2))
 primitive(w, t) = SpaceOperation(
     Matrix{Int}(cubic_to_primitive * w * inv(cubic_to_primitive)),
@@ -80,4 +80,4 @@ report(fd3m)</code></pre><pre class="documenter-example-output"><code class="noh
   momentum            standard names   (Mulliken names)
   0//1, 0//1, 0//1    Γ₁⁺ Γ₂⁺ Γ₁⁻ Γ₂⁻ Γ₃⁺ Γ₃⁻ Γ₅⁺ Γ₅⁻ Γ₄⁺ Γ₄⁻   (A₁g A₂g A₁u A₂u Eg Eu T₂g T₂u T₁g T₁u)
   1//2, 0//1, 0//1    L₂⁻ L₂⁺ L₁⁻ L₁⁺ L₃⁻ L₃⁺   (#1 #2 #3 #4 #5 #6)
-  1//2, 1//2, 0//1    X₄ X₃ X₁ X₂   (#1 #2 #3 #4)</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_3d/">« Space Groups in 3D</a><a class="docs-footer-nextpage" href="../../API/basic/">Basic »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 18:27">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  1//2, 1//2, 0//1    X₄ X₃ X₁ X₂   (#1 #2 #3 #4)</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_3d/">« Space Groups in 3D</a><a class="docs-footer-nextpage" href="../../API/basic/">Basic »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 19:51">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

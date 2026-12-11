@@ -29,13 +29,13 @@ end</code></pre><pre class="documenter-example-output"><code class="nohighlight 
 unitcell = makeunitcell(Float64.(A); SiteType=String)
 addsite!(unitcell, &quot;C1&quot;, FractCoord([0.0, 0.0, 0.0]))
 addsite!(unitcell, &quot;C2&quot;, FractCoord([0.25, 0.25, 0.25]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">FiniteTranslationSymmetry(shape [2 0 0; 0 2 0; 0 0 2], order 8)</code></pre><p>the 48 operations of m-3m in the primitive basis; 24 of them need the translation (1/4, 1/4, 1/4), which exchanges the two sublattices</p><pre><code class="language-julia hljs">m3m = PointSymmetryDatabase.find3d(&quot;m-3m&quot;)
 matrices = [Matrix{Int}(inv(A) * g.matrix * A) for g in elements(m3m)]
 operations = find_space_operations(unitcell, matrices, ([0, 0, 0], [1//4, 1//4, 1//4]))
 diamond = SpaceSymmetry(tsym, operations)
 
-println(&quot;diamond, Fd-3m, &quot;, numsite(lattice.supercell), &quot; sites&quot;)
+println(&quot;diamond, Fd-3m, &quot;, numsites(lattice.supercell), &quot; sites&quot;)
 report(diamond)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">diamond, Fd-3m, 16 sites
   order of the group: 8 translations x 48 representatives
   representatives with a fractional translation: 24
@@ -44,14 +44,14 @@ report(diamond)</code></pre><pre class="documenter-example-output"><code class="
   k = (1//2, 1//2, 0//1)    little co-group of order 16  irreps #1 #2 #3 #4 of dimension [2, 2, 2, 2]  (3 in the star)</code></pre><p>The momenta of this cluster are Γ, the four L points and the three X points. At X, all the irreps are two-dimensional.</p><h2 id="Hexagonal-close-packed"><a class="docs-heading-anchor" href="#Hexagonal-close-packed">Hexagonal close-packed</a><a id="Hexagonal-close-packed-1"></a><a class="docs-heading-anchor-permalink" href="#Hexagonal-close-packed" title="Permalink"></a></h2><pre><code class="language-julia hljs">unitcell = makeunitcell([1.0 -0.5 0.0; 0.0 0.5*sqrt(3.0) 0.0; 0.0 0.0 1.633]; SiteType=String)
 addsite!(unitcell, &quot;A&quot;, FractCoord([1/3, 2/3, 1/4]))
 addsite!(unitcell, &quot;B&quot;, FractCoord([2/3, 1/3, 3/4]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 
 sixmmm = PointSymmetryDatabase.find3d(&quot;6/mmm&quot;)            # in the hexagonal basis
 operations = find_space_operations(unitcell, [g.matrix for g in elements(sixmmm)], ([0, 0, 0], [0, 0, 1//2]))
 hcp = SpaceSymmetry(tsym, operations)
 
-println(&quot;hexagonal close-packed, P6_3/mmc, &quot;, numsite(lattice.supercell), &quot; sites&quot;)
+println(&quot;hexagonal close-packed, P6_3/mmc, &quot;, numsites(lattice.supercell), &quot; sites&quot;)
 report(hcp)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">hexagonal close-packed, P6_3/mmc, 16 sites
   order of the group: 8 translations x 24 representatives
   representatives with a fractional translation: 12
@@ -64,14 +64,14 @@ addsite!(unitcell, &quot;S1&quot;, FractCoord([x, x, x]))
 addsite!(unitcell, &quot;S2&quot;, FractCoord([0.5 - x, 1 - x, x + 0.5]))
 addsite!(unitcell, &quot;S3&quot;, FractCoord([1 - x, x + 0.5, 0.5 - x]))
 addsite!(unitcell, &quot;S4&quot;, FractCoord([x + 0.5, 0.5 - x, 1 - x]))
-lattice = make_lattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
+lattice = makelattice(unitcell, [2 0 0; 0 2 0; 0 0 2])
 tsym = FiniteTranslationSymmetry(lattice)
 p213 = SpaceSymmetry(tsym, [
     PointOperation([0 0 1; 1 0 0; 0 1 0]),                              # threefold axis along [111]
     SpaceOperation([-1 0 0; 0 -1 0; 0 0 1], [1//2, 0//1, 1//2]),        # twofold screw axis
 ])
 
-println(&quot;P2_13, &quot;, numsite(lattice.supercell), &quot; sites&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">P2_13, 32 sites</code></pre><p>The irreps are constructed by induction from one-dimensional representations of subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2<em>13 no irrep is of this kind, and `little</em>irreps<code>throws unless</code>complete=false`.</p><pre><code class="language-julia hljs">report(p213; complete=false)
+println(&quot;P2_13, &quot;, numsites(lattice.supercell), &quot; sites&quot;)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">P2_13, 32 sites</code></pre><p>The irreps are constructed by induction from one-dimensional representations of subgroups of the little group. At R = (1/2, 1/2, 1/2) of P2<em>13 no irrep is of this kind, and `little</em>irreps<code>throws unless</code>complete=false`.</p><pre><code class="language-julia hljs">report(p213; complete=false)
 try
     get_irrep_components(p213)
 catch err
@@ -98,4 +98,4 @@ end</code></pre><pre class="documenter-example-output"><code class="nohighlight 
   with time reversal: 10 irreducible
 4x4x4 Γ-centred      grid for diamond: 64 points, 8 irreducible
   weights: [1, 8, 4, 6, 24, 12, 3, 6]
-  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../example_space_group_names/">Standard Names of Space Group Irreps »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 18:27">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  with time reversal: 8 irreducible</code></pre><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../example_space_group_2d/">« Space Groups in 2D</a><a class="docs-footer-nextpage" href="../example_space_group_names/">Standard Names of Space Group Irreps »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 19:51">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
