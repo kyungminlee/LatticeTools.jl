@@ -267,6 +267,8 @@ function _regular_irreps(
         V = eigenvectors[:, first_index:last_index]
         matrices = [V' * l * V for l in L]
         isapprox(sum(abs2(LinearAlgebra.tr(m)) for m in matrices), n; atol=n * tol) || return nothing
+        # the first representative is the identity: keep its matrix exact, not V' V
+        matrices[1] = Matrix{ComplexF64}(LinearAlgebra.I, size(V, 2), size(V, 2))
         push!(out, matrices)
         first_index = last_index + 1
     end
