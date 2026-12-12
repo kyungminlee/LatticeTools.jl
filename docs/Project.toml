@@ -11,5 +11,7 @@ Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 [compat]
 Crystalline = "0.6, 0.7"
 Documenter = "1"
+GroupTools = "0.7"
+LatticeTools = "0.13"
 Literate = "2"
 Plots = "1"
